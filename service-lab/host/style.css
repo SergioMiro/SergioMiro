@@ -30,9 +30,9 @@ main,header{padding-inline:3vw}article,aside{padding:18px}
 #plan .table i{width:22%;height:17%;top:-24%;background:#cfb89a;border:1px solid #aa9073}
 #plan .table i:nth-child(even){top:auto;bottom:-24%}
 #plan .stool{width:6.3%;height:auto;aspect-ratio:1;border-radius:50%;font-size:2.05cqw;border:3px double #af987a}
-#plan .sofa{width:15%;height:11%}
-#plan .sofa i{width:48%;border-radius:4px 4px 0 0;background:#97705a}
-#plan .sofa i:nth-child(-n+2){left:1%!important}#plan .sofa i:nth-child(n+3){left:51%!important}
+
+
+
 #plan .banquet{width:26%;height:9.8%;border-radius:4cqw}
 #plan .banquet i{width:12%}
 [hidden]{display:none!important}
@@ -52,3 +52,11 @@ main,header{padding-inline:3vw}article,aside{padding:18px}
 #plan .banquet{font-size:2.75cqw}.tag{font-size:2.1cqw}.vertical{font-size:1.65cqw}
 }
 @media(min-width:810px){#zoom{display:none}#plan.zoom{min-width:0}}
+#plan .side-seating{width:6.4%;height:12.63%}
+#plan .side-seating small{font-size:1.5cqw;line-height:1.14;overflow-wrap:anywhere}
+#plan .side-seating i{width:17%;height:22%;top:14%;left:-24%!important;border-radius:4px 0 0 4px}
+#plan .side-seating i:nth-child(even){left:107%!important;top:14%;bottom:auto}
+#plan .side-seating i:nth-child(n+3){top:64%}
+#plan .sofa{width:9.6%;height:15%;border-radius:1cqw}
+#plan .sofa i,#plan .sofa i:nth-child(even){left:-22%!important;width:15%;height:23%;top:12%;bottom:auto;border-radius:5px 0 0 5px;transform:none}
+#plan .sofa i:nth-child(even){top:65%}

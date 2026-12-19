@@ -86,7 +86,7 @@ function drawing(){
  ${first?`<path d="M24 730H445" class="glass"/>
  <path d="M331 119H420V516Q420 536 400 536H331Z M33 661H436V710H33Z" fill="#916347" stroke="#705041" stroke-width="4"/>
  <path d="M320 119H570V88M449 25V119" stroke="#655445" stroke-width="5" fill="none"/>
- <rect x="712" y="645" width="185" height="46" rx="11" fill="#a97a59"/>
+ <g fill="#90583e" stroke="#71402a" stroke-width="2"><rect x="882" y="164" width="89" height="448" rx="16"/><rect x="949" y="167" width="20" height="442" rx="9" fill="#73412e"/><path d="M883 312H949M883 462H949" fill="none"/></g><rect x="712" y="645" width="185" height="46" rx="11" fill="#a97a59"/>
  ${steps(820,92)}${plant(660,110,5)}${plant(670,670,2)}
  <path d="M455 735v-97a97 97 0 0 1 97 97" stroke="#998878" stroke-width="2" fill="none"/>`:
  `<path d="M25 31V733H950" class="glass"/>
@@ -131,7 +131,8 @@ function render(){
  const [px,py]=pos[id]||zones[level-1][id-(level===1?1:14)]
  b.style.left=px+'%';b.style.top=py+'%'
  b.className='table '+(id===19?'banquet':id<=10?'stool':id<=13?'sofa':'regular')+(x?x.status==='За столом'?' sat':' booked':next&&time(next.time)-time(hour)<120?' soon':'')
- const count=id===19?10:id<=10?0:4
+ if(number(id)>=207&&number(id)<=212)b.classList.add('side-seating')
+ const count=id===19?10:id<=10?0:id<=13?2:4
  b.innerHTML=Array.from({length:count},(_,j)=>'<i style="left:'+((Math.floor(j/2)+.5)*200/count-(id===19?6:11))+'%"></i>').join('')+number(id)+(id<=10?'':'<small>'+esc(x?x.size+' чел.':next?'до '+next.time:staff(id))+'</small>')
  b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
  b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>x?view(x):book(id);plan.append(b)
