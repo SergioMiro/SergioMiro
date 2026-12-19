@@ -1,0 +1,123 @@
+{
+  "name": "Desk parts",
+  "nodes": [
+    {
+      "name": "Вход",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "desk-parts",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "position": [
+        0,
+        0
+      ],
+      "id": "10000000-0000-4000-8000-000000000020",
+      "webhookId": "parts-desk-demo"
+    },
+    {
+      "name": "Проверка",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        -210,
+        200
+      ],
+      "id": "10000000-0000-4000-8000-000000000021"
+    },
+    {
+      "name": "Пример",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return [{json:{body:{\"rows\":[],\"request\":{\"id\":\"P1\",\"name\":\"Анна\",\"sku\":\"VK-414\",\"car\":\"Kia Rio\",\"year\":2019,\"qty\":2}}}}]"
+      },
+      "position": [
+        0,
+        200
+      ],
+      "id": "10000000-0000-4000-8000-000000000022"
+    },
+    {
+      "name": "Склад и совместимость",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const {rows,request}=$input.first().json.body;const desk=(function model(){\n const catalog=[\n ['VK-414','Диск тормозной','Kia Rio','2017–2020',4200,4,'A-14','передний', 'диск тормозной тормозные диски'],\n ['VK-415','Диск тормозной','Kia Rio','2021–2023',4950,2,'A-16','передний','диск тормозной тормозные диски'],\n ['VK-209','Подшипник ступицы','Kia Rio','2017–2023',3150,3,'B-03','задний','ступица подшипник'],\n ['VK-308','Фильтр масляный','Toyota Camry','2018–2023',890,8,'C-10','2.5 л','масло фильтр масляный'],\n ['VK-502','Диск тормозной','Toyota Camry','2018–2023',6500,0,'A-20','задний','диск тормозной тормозные диски'],\n ['VK-111','Подшипник ступицы','Hyundai Solaris','2017–2022',3650,5,'B-11','передний','ступица подшипник'],\n ['VK-517','Диск тормозной','Hyundai Solaris','2017–2022',5100,2,'A-18','передний','диск тормозной тормозные диски'],\n ['VK-311','Фильтр масляный','Kia Rio','2017–2023',720,7,'C-05','1.6 л','масло фильтр масляный']\n ].map(([sku,title,car,years,price,stock,bin,spec,tags])=>({sku,title,car,years,price,stock,bin,spec,tags}))\n function search(q){\n  const s=q.toLowerCase().replace(/рио/g,'rio').replace(/киа/g,'kia').replace(/камри/g,'camry').replace(/солярис/g,'solaris').replace(/тойота/g,'toyota').replace(/хендай/g,'hyundai').replace(/диски/g,'диск').replace(/тормоз\\S*/g,'тормоз').replace(/ступиц\\S*/g,'ступиц')\n  return catalog.filter(p=>s.split(/[^а-яёa-z0-9]+/).filter(Boolean).every(t=>/^20\\d\\d$/.test(t)?+t>=+p.years.slice(0,4)&&+t<=+p.years.slice(-4):[p.sku,p.title,p.car,p.spec,p.tags].join(' ').toLowerCase().includes(t)))\n }\n function decide(rows,r){\n  const p=catalog.find(x=>x.sku===r.sku)\n  if(!p||!Number.isInteger(r.qty)||r.qty<1||r.qty>30)throw Error('Проверьте артикул и количество')\n  const fit=r.car===p.car&&Number.isInteger(r.year)&&r.year>=+p.years.slice(0,4)&&r.year<=+p.years.slice(-4)\n  const status=!fit?'Проверить авто':p.stock<r.qty?'Под заказ':'Сверить по VIN'\n  return {...r,status,total:fit&&p.stock>=r.qty?p.price*r.qty:null,bin:p.bin}\n }\n return {catalog,search,decide,initial:()=>[]}\n})();return [{json:desk.decide(rows,request)}]"
+      },
+      "position": [
+        270,
+        40
+      ],
+      "id": "10000000-0000-4000-8000-000000000023"
+    },
+    {
+      "name": "Карточка",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "return $input.all().map(i=>({json:{...i.json,summary:i.json.name+\" · \"+i.json.status}}))"
+      },
+      "position": [
+        520,
+        40
+      ],
+      "id": "10000000-0000-4000-8000-000000000024"
+    }
+  ],
+  "connections": {
+    "Вход": {
+      "main": [
+        [
+          {
+            "node": "Склад и совместимость",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверка": {
+      "main": [
+        [
+          {
+            "node": "Пример",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Пример": {
+      "main": [
+        [
+          {
+            "node": "Склад и совместимость",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Склад и совместимость": {
+      "main": [
+        [
+          {
+            "node": "Карточка",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

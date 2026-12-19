@@ -1,0 +1,28 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+for(const app of ['host','parts']){
+ const read=f=>readFileSync(app+'/'+f,'utf8')
+ const js=read('model.js').replace('export ','')+'\n'+read('app.js').split('\n').slice(1).join('\n')
+ const embedded=js.slice(0,js.indexOf('async function sync'))+`
+async function sync(data){
+ const desk=model()
+ if(!data) rows=desk.initial(today)
+ let row
+ if(data){
+ const old=rows.find(x=>x.id===data.id)
+ if(old){
+  if(data.action==='pay')old.paid=true
+  if(data.action==='finish')old.status='Завершена'
+  if(data.action==='edit'){row=desk.decide(rows,data);if(old.status==='За столом'){if(!row.table){alert('Стол занят');return}row.status=old.status}Object.assign(old,row)}
+  if(data.action==='seat')old.status='За столом'
+  if(data.action==='close')old.status='${app==='parts'?'Обработана':'Отменена'}'
+  if(data.action==='retry')Object.assign(old,desk.decide(rows,old))
+ }else{row=desk.decide(rows,data);rows.push(row)}
+ }
+ $('#mode').textContent='Демо до перезагрузки'
+ render()
+ return {rows,row}
+}
+`+js.slice(js.indexOf('function note'))
+ new Function(embedded)
+ writeFileSync(app+'/demo.html',read('index.html').replace('<link rel="stylesheet" href="style.css">','<style>'+read('style.css')+'</style>').replace('<script type="module" src="app.js"></script>',()=>'<script type="module">'+embedded+'</script>'))
+}

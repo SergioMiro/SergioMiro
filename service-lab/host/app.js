@@ -1,0 +1,152 @@
+import {model} from './model.js'
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const now=new Date(),today=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+let rows=[],busy=false
+async function sync(data){
+ if(busy)return
+ busy=true
+ try{
+ const response=await fetch('/api'+location.pathname.replace(/\/(index.html)?$/,'')+'?date='+today,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ const result=await response.json()
+ if(result.error)throw Error(result.error)
+ rows=result.rows;$('#mode').textContent=result.mode;render()
+ return result
+ }catch(e){alert(e.message)}finally{busy=false}
+}
+function note(txt){$('#message').textContent=txt;clearTimeout(note.timer);note.timer=setTimeout(()=>$('#message').textContent='',4500)}
+
+const {fits,capacity,seats,time,decide,number,floor,crew,owner}=model(),day=$('#day'),form=$('form'),dialog=$('dialog'),input=k=>form.elements.namedItem(k)
+day.value=today
+let hour='18:30',level=1,key,edit=false,moving=false
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+const hours=Array.from({length:45},(_,i)=>fmt(720+15*i))
+const plan=$('#plan'),pos=JSON.parse(localStorage.getItem('hall-layout-v3')||'{}')
+const shift=JSON.parse(localStorage.getItem('hall-shifts-v3')||'{}')
+const staff=(id,d=day.value)=>shift[d+'-'+id]||owner(id)
+const who=r=>r.waiter||staff(r.table,r.date)||'Не назначен'
+const opt=(x,t=x)=>'<option value="'+x+'">'+t+'</option>'
+$('#clock').innerHTML=input('time').innerHTML=hours.map(x=>opt(x)).join('')
+input('duration').innerHTML=[60,90,120,150,180,240].map(x=>opt(x,x+' мин')).join('')
+input('waiter').innerHTML=opt('','По смене')+crew.map(x=>opt(x)).join('')
+function tables(){
+ input('table').innerHTML=opt(0,'Автоподбор')+seats.map((n,i)=>floor(i+1)===+input('level').value?opt(i+1,number(i+1)+' · '+capacity(i+1)):'').join('')
+}
+function book(table=0,r=null){
+ key=r?.id||crypto.randomUUID();edit=!!r
+ form.reset();form.hidden=false;$('#detail').innerHTML='';$('#title').textContent=r?'Изменить бронь':'Новая бронь'
+ input('level').value=level;tables()
+ const fields={date:day.value,time:hour,table,size:table===19?6:table&&table<=10?1:level===2?4:2,duration:120,...r}
+ for(const k of ['date','name','time','duration','size','table','preorder','waiter','notes','deposit'])if(fields[k]!=null)input(k).value=fields[k]
+ for(const k of ['required','paid','confirmed'])input(k).checked=!!fields[k]
+ hint();if(!dialog.open)dialog.showModal()
+}
+function data(){
+ const d=Object.fromEntries(new FormData(form))
+ for(const k of ['size','level','table','duration','deposit'])d[k]=+d[k]
+ return {...d,confirmed:input("confirmed").checked,id:key,paid:input('paid').checked,required:input('required').checked,action:edit?'edit':'new'}
+}
+function hint(){
+ const d=data()
+ $('#large').hidden=!(d.size>6&&d.level===2&&(!d.table||d.table===19))
+ try{
+ if(d.table&&!fits(d.table,d.size))throw Error('№'+number(d.table)+' · '+capacity(d.table)+'. Измените число гостей или выберите другой стол.')
+ const x=decide(rows,d);$('#hint').textContent=x.table?'Стол '+number(x.table)+' · '+who(x)+' · до '+fmt(time(x.time)+x.duration):!$('#large').hidden&&!d.confirmed?'До согласования рассадки заявка останется в листе ожидания.':'Мест для этой посадки нет. Заявка попадёт в лист ожидания.';form.querySelector('button').disabled=false}
+ catch(e){$('#hint').textContent=e.message;form.querySelector('button').disabled=true}
+}
+form.oninput=e=>{if(e.target===input('level'))tables();if(['size','level','table'].includes(e.target.name))input('confirmed').checked=false;hint()}
+form.onsubmit=async e=>{e.preventDefault();const r=data(),a=await sync(r);if(a){dialog.close();day.value=r.date;hour=r.time;level=r.level;$('#filter').value='Все';$('#find').value='';render();note(a.row?.status||'Сохранено')}}
+const pay=r=>r.deposit?(r.paid?'Внесено ':'Ожидаем ')+r.deposit+' ₽':'Без предоплаты'
+function view(r){
+ form.hidden=true;$('#title').textContent=r.name
+ const btn=(act,t)=>'<button data-act="'+act+'">'+t+'</button>'
+ const done=['Отменена','Завершена'].includes(r.status)
+ $('#detail').innerHTML='<p>'+esc(r.date)+' · '+r.time+' – '+fmt(time(r.time)+r.duration)+' · гостей '+r.size+'\n'+(r.table?'Стол '+number(r.table)+' · '+esc(who(r)):'Лист ожидания')+'</p><p>'+pay(r)+'\n'+(r.preorder?'Предзаказ · '+esc(r.preorder):'Без предзаказа')+'\n'+esc(r.notes||'')+'</p><div class="flex">'+(done?r.status:(r.status==='Бронь'?btn('seat','Посадить гостей'):r.status==='За столом'?btn('finish','Завершить визит'):btn('retry','Проверить места'))+btn('edit','Изменить')+(r.deposit&&!r.paid?btn('pay','Отметить оплату'):'')+(r.status==='За столом'?'':btn('close','Отменить бронь')))+'</div>'
+ all('[data-act]').forEach(b=>b.onclick=async()=>{const action=b.dataset.act;if(action==='edit')return book(r.table,r)
+ if(action==='close'&&!confirm('Отменить бронь?'))return
+ const a=await sync({action,id:r.id});if(a){dialog.close();note(a.rows.find(x=>x.id===r.id).status)}})
+ dialog.showModal()
+}
+const zones=[
+ [[8,81],[16,81],[24,81],[32,81],[40,81],[49,65],[49,54],[49,43],[49,32],[49,21],[84,31],[84,51],[84,71]],
+ [[85,26],[85,44],[85,62],[68,68],[53,68],[40,40],[89,88],[75.5,88],[62,88],[48.5,88],[35,88],[21.5,88],[8,88],[8,72.5],[8,57],[8,41.5],[8,26],[8,10.5]]
+]
+const groups=[[['У окна',1,5],['У бара',6,10],['Диваны',11,13]],[['Основной зал',14,19],['Фасад',20,25],['Боковые окна',26,31]]]
+function drawing(){
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const steps=(x,y)=>'<g transform="translate('+x+' '+y+')"><rect width="135" height="66" fill="#e4d9c6" stroke="#998a76"/>'+repeat(10,i=>'<path stroke="#baac98" d="M'+(7+i*13)+' 0v66"/>')+'</g>'
+ const plant=(x,y,n)=>'<g transform="translate('+x+' '+y+')"><rect x="-14" y="-9" width="'+(n*22+6)+'" height="18" rx="5" fill="#705444"/>'+repeat(n,i=>'<g transform="translate('+i*22+' 0) rotate('+i*47+')">'+repeat(7,k=>'<ellipse rx="5" ry="10" cy="-6" transform="rotate('+k*51+')" fill="'+['#617454','#849468','#475c43','#a2ac7d'][k%4]+'"/>')+'</g>')+'</g>'
+ const label=(x,y,t,c='')=>'<span class="tag '+c+'" style="left:'+x+'%;top:'+y+'%">'+t+'</span>'
+ const first=level===1
+ return `<svg viewBox="0 0 1000 760" aria-hidden="true">
+ <defs><pattern id="oak" width="72" height="144" patternUnits="userSpaceOnUse"><rect width="72" height="144" fill="#f4ecdf"/><path d="M0 0v144M36 0v144M0 45h36M36 117h36" stroke="#eadecd"/></pattern></defs>
+ <g fill="url(#oak)" stroke="#5d5144" stroke-width="6" stroke-linejoin="round">${first?
+ '<path d="M455 735H17V557H320V25H570V88H980V735H595"/>':
+ '<path d="M700 23H20V738H979V23H790"/>'}</g>
+ ${first?`<path d="M24 730H445" class="glass"/>
+ <path d="M331 119H420V516Q420 536 400 536H331Z M33 661H436V710H33Z" fill="#916347" stroke="#705041" stroke-width="4"/>
+ <path d="M320 119H570V88M449 25V119" stroke="#655445" stroke-width="5" fill="none"/>
+ <rect x="712" y="645" width="185" height="46" rx="11" fill="#a97a59"/>
+ ${steps(820,92)}${plant(660,110,5)}${plant(670,670,2)}
+ <path d="M455 735v-97a97 97 0 0 1 97 97" stroke="#998878" stroke-width="2" fill="none"/>`:
+ `<path d="M25 31V733H950" class="glass"/>
+ <path d="M157 134V585M246 589H778M947 147V602" stroke="#806e59" fill="none" stroke-width="8" stroke-linecap="round"/>
+ <rect x="203" y="38" width="195" height="65" rx="9" fill="#60463b"/><rect x="405" y="38" width="235" height="65" rx="9" fill="#93684b"/>
+ ${steps(820,37)}
+ <rect x="942" y="614" width="34" height="115" fill="#66483c" rx="5"/>
+ ${[225,445].map(x=>[206,402].map(y=>plant(x,y,7)).join('')).join('')}
+ ${[217,586].map(x=>'<g transform="translate('+x+' 244) rotate(90)">'+plant(0,0,6)+'</g>').join('')}`}
+ </svg>`+(first?
+ label(38.5,9,'Бар')+label(51,9,'WC')+label(37.5,43,'Стойка','light vertical')+label(23,90,'Панорамные окна','light')+label(53,95,'Вход')+label(80.5,88,'Хостес','light')+label(88.7,16.5,'На 2 этаж','step')+
+ '<div class="guide"><small>ПЕРВЫЙ ЭТАЖ</small><h2>Барный зал</h2><p>101–105 · У окна<br>106–110 · У бара</p>По одному гостю<p>111–113 · Диваны</p>От 2 до 4 гостей</div>':
+ label(30,9.3,'Гриль и смокер','light')+label(52,9.3,'Бар','light')+label(74.5,6,'Кухня')+label(88.7,9,'На 1 этаж','step')+label(95.9,88.4,'Винный шкаф','light vertical')+label(40,49.4,'От 6 гостей')+label(33,68,'У панорамных окон'))
+}
+function drag(b,id,e){
+ e.preventDefault();b.setPointerCapture(e.pointerId)
+ const rect=plan.getBoundingClientRect()
+ b.onpointermove=ev=>{
+ const x=Math.min(94,Math.max(6,100*(ev.clientX-rect.left)/rect.width)),y=Math.min(90,Math.max(10,100*(ev.clientY-rect.top)/rect.height))
+ b.style.left=x+'%';b.style.top=y+'%'}
+ b.onpointerup=()=>{b.onpointermove=null;const xy=[parseFloat(b.style.left),parseFloat(b.style.top)]
+ const box=b.getBoundingClientRect()
+ if(box.left<rect.left||box.right>rect.right||all('.table').some(t=>{const q=t.getBoundingClientRect();return t!==b&&box.left<q.right+5&&box.right>q.left-5&&box.bottom>q.top-15&&box.top<q.bottom+15}))note('Слишком близко к другому столу')
+ else{pos[id]=xy;localStorage.setItem('hall-layout-v3',JSON.stringify(pos))}render()}
+}
+
+function render(){
+ const people=rows.filter(x=>x.date===day.value&&x.level===level).sort((a,b)=>a.time.localeCompare(b.time))
+ const open=people.filter(x=>x.table&&!['Отменена','Завершена'].includes(x.status))
+ const active=open.filter(x=>time(x.time)<=time(hour)&&time(hour)-time(x.time)<x.duration)
+ $('#count').textContent='Гостей: '+active.reduce((a,b)=>a+b.size,0)+' · свободно: '+(zones[level-1].length-active.length)
+ $('#clock').value=hour
+ $('#hours').innerHTML=[...new Set([...hours.filter(h=>h.endsWith('00')&&time(h)<1380),hour])].sort().map(h=>'<button class="'+(h===hour?'on':'')+'">'+h+'</button>').join('')
+ all('#hours button').forEach(b=>b.onclick=()=>{hour=b.textContent;render()})
+ all('#levels button').forEach((b,i)=>{b.classList.toggle('on',i+1===level);b.onclick=()=>{level=i+1;$('#find').value='';render()}})
+ plan.classList.toggle('moving',moving)
+ plan.innerHTML=drawing();$('#restore').hidden=!moving
+ $('#help').textContent=moving?'Перетащите столы. План сохранится в этом браузере.':level===1?'Барные места на одного гостя, диваны на 2–4. Выберите место для брони.':'У столов 4 места, можно посадить до 6. Стол №206 для компаний от 6 гостей.'
+ const ids=seats.map((n,i)=>i+1).filter(id=>floor(id)===level)
+ for(const id of ids){
+ const n=seats[id-1],x=active.find(r=>r.table===id),next=open.find(r=>r.table===id&&time(r.time)>time(hour)),b=document.createElement('button')
+ const [px,py]=pos[id]||zones[level-1][id-(level===1?1:14)]
+ b.style.left=px+'%';b.style.top=py+'%'
+ b.className='table '+(id===19?'banquet':id<=10?'stool':id<=13?'sofa':'regular')+(x?x.status==='За столом'?' sat':' booked':next&&time(next.time)-time(hour)<120?' soon':'')
+ const count=id===19?10:id<=10?0:4
+ b.innerHTML=Array.from({length:count},(_,j)=>'<i style="left:'+((Math.floor(j/2)+.5)*200/count-(id===19?6:11))+'%"></i>').join('')+number(id)+(id<=10?'':'<small>'+esc(x?x.size+' чел.':next?'до '+next.time:staff(id))+'</small>')
+ b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
+ b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>x?view(x):book(id);plan.append(b)
+ }
+ const filter=$('#filter').value
+ const list=people.filter(r=>(filter==='Все'?!['Отменена','Завершена'].includes(r.status):filter==='Предзаказ'?r.preorder:filter==='Ждём оплату'?r.deposit&&!r.paid&&!['Отменена','Завершена'].includes(r.status):r.status===filter)&&[r.name,who(r),r.table?number(r.table):''].join(' ').toLowerCase().includes($('#find').value.trim().toLowerCase()))
+ $('#list').innerHTML=list.map(r=>'<button class="guest"><span>'+r.time+'</span><b>'+esc(r.name)+'<small>'+r.status+' · гостей '+r.size+' · '+esc(who(r))+'</small><mark>'+[r.preorder?'Предзаказ':'',r.deposit?pay(r):''].filter(Boolean).join(' · ')+'</mark></b><em>'+(r.table?'№ '+number(r.table):'…')+'</em></button>').join('')||'Записей пока нет'
+ all('.guest').forEach((b,i)=>b.onclick=()=>view(list[i]))
+ $('#zones').innerHTML=groups[level-1].map(([title,start,end])=>'<div><b>'+title+'</b>'+ids.filter(id=>id>=start&&id<=end).map(id=>'<label>Стол '+number(id)+'<select data-id="'+id+'">'+crew.map(n=>opt(n)).join('')+'</select></label>').join('')+'</div>').join('')
+ all('[data-id]').forEach(s=>{s.value=staff(+s.dataset.id);s.onchange=()=>{shift[day.value+'-'+s.dataset.id]=s.value;localStorage.setItem('hall-shifts-v3',JSON.stringify(shift));render()}})
+}
+$('#restore').onclick=()=>{for(const id of Object.keys(pos))if(floor(+id)===level)delete pos[id];localStorage.setItem('hall-layout-v3',JSON.stringify(pos));render()}
+$('#move').onclick=()=>{moving=!moving;$('#move').textContent=moving?'Готово':'Расставить столы';$('#help').textContent=moving?'Перетащите столы. План сохраняется в этом браузере.':'Выберите стол для бронирования.';render()}
+$('#clock').onchange=e=>{hour=e.target.value;render()}
+$('#add').onclick=()=>book();day.onchange=render;$('#filter').onchange=render;$('#find').oninput=render;sync()
+
+
+document.querySelector('#zoom').onclick=e=>{e.target.textContent=plan.classList.toggle('zoom')?'Весь план':'Увеличить'}

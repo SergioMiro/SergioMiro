@@ -1,0 +1,97 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Контур / Подбор запчастей</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}input,select,button{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none}button:hover{filter:brightness(.91)}:focus-visible{outline:3px solid #da8b48;outline-offset:3px}h1,h2,h3,p{margin:0}a{color:inherit}header,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}main,header{max-width:1480px;margin:auto;padding:24px 5vw}small,footer{font-size:14px;color:var(--muted)}footer{padding:22px 0}label{display:grid;gap:7px;font-size:14px}input,select{padding:11px 14px;min-width:0;border:1px solid var(--line);background:var(--paper);border-radius:8px}form{display:grid;gap:16px}#message:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:16px 24px;background:#222;color:white;box-shadow:0 6px 25px #0003;z-index:10;max-width:95vw;width:max-content}dialog{border:0;background:var(--paper);color:inherit;border-radius:16px;padding:28px;width:min(405px,94vw)}dialog::backdrop{background:#12140870}dialog h2{margin-bottom:18px}dialog button[type=button]{font-size:24px;float:right}button.primary{background:var(--action);color:var(--on);padding:13px 22px;border-radius:9px;font-weight:600}#mode:before{content:"";background:#87a969;display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}button:disabled{opacity:.5;cursor:default}
+:root{--bg:#17191a;--ink:#f0f0e9;--muted:#a8acab;--line:#393c3c;--paper:#232526;--action:#ff7137;--on:#161616}
+header{border-bottom:1px solid var(--line);padding-block:18px}strong{font-size:22px;letter-spacing:.08em;font-weight:900}i{color:var(--action);letter-spacing:-3px;font:bold italic 28px Arial}nav button{color:var(--muted);padding:9px 18px;border-bottom:2px solid transparent}nav .on{color:white;border-color:var(--action)}main{padding-top:32px}h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.045em;font-weight:620}small,code{font-family:Consolas,monospace}.tools{display:flex;gap:12px;margin:22px 0;flex-wrap:wrap}#query{flex:1;min-width:250px}#car{min-width:200px}.tools label{display:flex;align-items:center;padding:12px}input{accent-color:var(--action)}input,select,button.primary{border-radius:4px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:start}article>.flex{padding:14px 0;color:var(--muted)}#clear{font-size:14px;text-decoration:underline}.part{border-top:1px solid var(--line);display:grid;text-align:left;width:100%;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:15px 12px;border-left:3px solid transparent}.part.active,.part:hover{background:#2c2e2f;border-left-color:var(--action)}.part small{display:block;margin-top:5px;font-size:13px}.part span:last-child{text-align:right}.part svg{width:65px}.part .empty{color:#ff996f}#card{background:var(--paper);border:1px solid #404342;padding:22px;position:sticky;top:14px;border-radius:7px}
+.art{background:linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(#ffffff0b 1px,transparent 1px),#1a1c1c;background-size:25px 25px;position:relative;text-align:center;margin:18px 0;padding:10px}.art svg{width:min(100%,320px);display:block;margin:auto}.art code{position:absolute;bottom:10px;right:12px;color:var(--action)}code{color:#ff915f}h2{font-size:26px;letter-spacing:-.03em}.spec{border-bottom:1px solid var(--line);padding:10px 0;font-size:15px}.price{font-size:30px;font-weight:600;margin-top:20px}#card button{font-size:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}#requests article{padding:20px;background:var(--paper);margin:12px 0;border-left:3px solid var(--action);overflow-wrap:anywhere}#requests p{color:var(--muted);margin:12px 0}#hint{color:#ffad7b}#message:not(:empty){background:var(--action);color:black}
+@media(max-width:880px){.grid{grid-template-columns:1fr}#card{position:static}#items{max-height:310px;overflow:auto}.part{grid-template-columns:43px 1fr auto;gap:7px;font-size:14px;padding:11px 4px}.part svg{width:43px}.part small{font-size:12px}#car{min-width:130px}.tools{gap:6px}header nav{order:3;width:100%;justify-content:start}.art svg{max-width:220px}.price{font-size:25px}}
+</style><body><header><strong><i>///</i> КОНТУР</strong><nav><button id="stock" class="on">Склад</button><button id="queue">Заявки <b id="badge"></b></button></nav><small id="mode">Демо</small></header>
+<main><section id="catalog"><div class="flex"><h1>Подбор детали</h1><small>Учебный склад / 01</small></div>
+<div class="tools"><input type="search" id="query" aria-label="Поиск" placeholder="Артикул, деталь или «диск Рио 2019»"><select id="car" aria-label="Модель"><option value="">Все модели</option></select><label><input type="checkbox" id="available"> В наличии</label></div>
+<div class="grid"><article><div class="flex"><b id="found"></b><button id="clear">Сбросить</button></div><div id="items"></div></article><aside id="card"></aside></div></section>
+<section id="orders" hidden><h1>Заявки менеджеру</h1><div id="requests"></div></section>
+<footer>Демонстрационные артикулы, цены и применяемость. Перед покупкой сверьте деталь по VIN.</footer></main>
+<dialog><button type="button" onclick="this.parentNode.close()" aria-label="Закрыть">×</button><h2>Новая заявка</h2><form><b id="product"></b><label>Имя клиента<input required maxlength="55" name="name" placeholder="Иван"></label><label>Автомобиль<select name="car"></select></label><div class="pair"><label>Год выпуска<input name="year" type="number" required min="1960" max="2030"></label><label>Штук<input name="qty" type="number" min="1" max="30" value="1" required></label></div><p id="hint"></p><button class="primary">Передать менеджеру</button></form></dialog><div id="message" role="status"></div><script type="module">function model(){
+ const catalog=[
+ ['VK-414','Диск тормозной','Kia Rio','2017–2020',4200,4,'A-14','передний', 'диск тормозной тормозные диски'],
+ ['VK-415','Диск тормозной','Kia Rio','2021–2023',4950,2,'A-16','передний','диск тормозной тормозные диски'],
+ ['VK-209','Подшипник ступицы','Kia Rio','2017–2023',3150,3,'B-03','задний','ступица подшипник'],
+ ['VK-308','Фильтр масляный','Toyota Camry','2018–2023',890,8,'C-10','2.5 л','масло фильтр масляный'],
+ ['VK-502','Диск тормозной','Toyota Camry','2018–2023',6500,0,'A-20','задний','диск тормозной тормозные диски'],
+ ['VK-111','Подшипник ступицы','Hyundai Solaris','2017–2022',3650,5,'B-11','передний','ступица подшипник'],
+ ['VK-517','Диск тормозной','Hyundai Solaris','2017–2022',5100,2,'A-18','передний','диск тормозной тормозные диски'],
+ ['VK-311','Фильтр масляный','Kia Rio','2017–2023',720,7,'C-05','1.6 л','масло фильтр масляный']
+ ].map(([sku,title,car,years,price,stock,bin,spec,tags])=>({sku,title,car,years,price,stock,bin,spec,tags}))
+ function search(q){
+  const s=q.toLowerCase().replace(/рио/g,'rio').replace(/киа/g,'kia').replace(/камри/g,'camry').replace(/солярис/g,'solaris').replace(/тойота/g,'toyota').replace(/хендай/g,'hyundai').replace(/диски/g,'диск').replace(/тормоз\S*/g,'тормоз').replace(/ступиц\S*/g,'ступиц')
+  return catalog.filter(p=>s.split(/[^а-яёa-z0-9]+/).filter(Boolean).every(t=>/^20\d\d$/.test(t)?+t>=+p.years.slice(0,4)&&+t<=+p.years.slice(-4):[p.sku,p.title,p.car,p.spec,p.tags].join(' ').toLowerCase().includes(t)))
+ }
+ function decide(rows,r){
+  const p=catalog.find(x=>x.sku===r.sku)
+  if(!p||!Number.isInteger(r.qty)||r.qty<1||r.qty>30)throw Error('Проверьте артикул и количество')
+  const fit=r.car===p.car&&Number.isInteger(r.year)&&r.year>=+p.years.slice(0,4)&&r.year<=+p.years.slice(-4)
+  const status=!fit?'Проверить авто':p.stock<r.qty?'Под заказ':'Сверить по VIN'
+  return {...r,status,total:fit&&p.stock>=r.qty?p.price*r.qty:null,bin:p.bin}
+ }
+ return {catalog,search,decide,initial:()=>[]}
+}
+
+const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const now=new Date(),today=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+let rows=[],busy=false
+
+async function sync(data){
+ const desk=model()
+ if(!data) rows=desk.initial(today)
+ let row
+ if(data){
+ const old=rows.find(x=>x.id===data.id)
+ if(old){
+  if(data.action==='pay')old.paid=true
+  if(data.action==='finish')old.status='Завершена'
+  if(data.action==='edit'){row=desk.decide(rows,data);if(old.status==='За столом'){if(!row.table){alert('Стол занят');return}row.status=old.status}Object.assign(old,row)}
+  if(data.action==='seat')old.status='За столом'
+  if(data.action==='close')old.status='Обработана'
+  if(data.action==='retry')Object.assign(old,desk.decide(rows,old))
+ }else{row=desk.decide(rows,data);rows.push(row)}
+ }
+ $('#mode').textContent='Демо до перезагрузки'
+ render()
+ return {rows,row}
+}
+function note(txt){$('#message').textContent=txt;clearTimeout(note.timer);note.timer=setTimeout(()=>$('#message').textContent='',4500)}
+
+const {catalog,search,decide}=model(), form=$('form'),dlg=$('dialog'),money=v=>v.toLocaleString('ru')+' ₽'
+const input=k=>form.elements.namedItem(k)
+let selected=catalog[0],key
+function art(p){
+ const ring=(r,c)=>'<circle r="'+r+'" fill="'+c+'"/>'
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>'<g transform="rotate('+360*i/n+')">'+fn(i)+'</g>').join('')
+ const dark='#161a1b',silver='url(#metal'+p.sku+')',filter=p.title.includes('Фильтр'),disc=p.title.includes('Диск')
+ const drawing=filter?'<rect x="-65" y="-68" width="130" height="136" rx="13" fill="'+silver+'"/><path d="M-65 -50H65V36H-65Z" fill="#d65b29"/><path d="M-65 5H65V20H-65Z" fill="#282c2f"/><ellipse cy="60" rx="65" ry="20" fill="#595e60"/><ellipse cy="-63" rx="65" ry="22" fill="'+silver+'"/><ellipse cy="-63" rx="23" ry="9" fill="'+dark+'"/>':ring(91,'#52585b')+ring(87,silver)+repeat(12,i=>'<circle r="'+(74+i)+'" fill="none" stroke="#666" opacity=".28" stroke-width=".55"/>')+(disc?repeat(30,()=>'<circle cy="-67" r="2.6" fill="#302e2c"/>')+ring(53,dark)+ring(48,silver)+repeat(5,()=>'<circle cy="-34" r="6" fill="#252525"/>')+ring(22,dark):ring(76,dark)+repeat(13,()=>'<circle cy="-60" r="12" fill="'+silver+'"/>')+ring(46,silver)+ring(33,dark))
+ return '<svg aria-hidden="true" viewBox="0 0 260 210"><defs><linearGradient id="metal'+p.sku+'"><stop stop-color="#898d8d"/><stop offset=".32" stop-color="#f3f2e8"/><stop offset=".7" stop-color="#8a9092"/><stop offset="1" stop-color="#dbdcd8"/></linearGradient></defs><g transform="translate(130 105) rotate(24) scale(1 .89)">'+drawing+'</g><path d="M23 27V15H35M225 15H237V27M23 183V195H35M225 195H237V183" stroke="#ff773d" fill="none" stroke-width="2"/></svg>'
+}
+for(const car of new Set(catalog.map(p=>p.car)))for(const e of [$('#car'),input('car')])e.add(new Option(car,car))
+function render(){
+ $('#badge').textContent=rows.filter(r=>r.status!=='Обработана').length
+ const list=search($('#query').value).filter(p=>(!$('#car').value||p.car===$('#car').value)&&(!$('#available').checked||p.stock))
+ $('#found').textContent='Позиций: '+list.length
+ if(!list.includes(selected))selected=list[0]
+ $('#items').innerHTML=list.map(p=>'<button class="part '+(selected===p?'active':'')+'">'+art(p)+'<span><b>'+p.title+'</b><small>'+p.car+' · '+p.years+'</small><small>'+p.sku+'</small></span><span>'+money(p.price)+'<small class="'+(!p.stock?'empty':'')+'">'+(p.stock?p.stock+' шт.':'Под заказ')+'</small></span></button>').join('')||'Попробуйте ввести только модель или артикул.'
+ all('.part').forEach((b,i)=>b.onclick=()=>{selected=list[i];render();if(innerWidth<880)$('#card').scrollIntoView({behavior:'smooth'})})
+ const p=selected
+ $('#card').innerHTML=p?'<div class="flex"><code>'+p.sku+'</code><small>Ячейка '+p.bin+'</small></div><div class="art">'+art(p).replaceAll('metalVK','heroVK')+'<code>Схема</code></div><h2>'+p.title+'</h2>'+[['Автомобиль',p.car],['Годы выпуска',p.years],['Исполнение',p.spec],['На складе',p.stock+' шт.']].map(([k,v])=>'<div class="flex spec"><small>'+k+'</small>'+v+'</div>').join('')+'<div class="flex price">'+money(p.price)+'<button id="new" class="primary">Создать заявку</button></div>':'Нет подходящих деталей'
+ if(p)$('#new').onclick=()=>{key=crypto.randomUUID();form.reset();input('car').value=p.car;input('year').value='';$('#product').textContent=p.sku+' · '+p.title;hint();dlg.showModal()}
+ const orders=[...rows].reverse()
+ $('#requests').innerHTML=orders.map(r=>'<article><div class="flex"><b>'+esc(r.name)+' · '+esc(r.sku)+'</b><code>'+esc(r.status)+'</code></div><p>'+esc(r.car)+' '+r.year+' · '+r.qty+' шт. · '+(r.total?money(r.total):'Цена после проверки')+'</p>'+(r.status!=='Обработана'?'<button class="primary" data-close="'+r.id+'">Завершить</button>':'')+'</article>').join('')||'<p>Выберите деталь на складе и создайте первую заявку.</p>'
+ all('[data-close]').forEach(b=>b.onclick=()=>sync({id:b.dataset.close,action:'close'}))
+}
+function data(){return {id:key,name:input('name').value,sku:selected.sku,qty:+input('qty').value,year:+input('year').value,car:input('car').value}}
+function hint(){try{const r=decide(rows,data());$('#hint').textContent=!r.year?'Укажите год автомобиля клиента':r.status+(r.total?' · '+money(r.total):' · стоимость после проверки')}catch(e){$('#hint').textContent=e.message}}
+form.oninput=hint
+form.onsubmit=async e=>{e.preventDefault();if(await sync(data())){dlg.close();$('#queue').click();note('Заявка в очереди')}}
+for(const id of ['stock','queue'])$('#'+id).onclick=()=>{$('#catalog').hidden=id==='queue';$('#orders').hidden=id==='stock';all('nav button').forEach(b=>b.classList.toggle('on',b.id===id))}
+for(const id of ['car','query','available'])$('#'+id).oninput=render
+$('#clear').onclick=()=>{$('#query').value=$('#car').value='';$('#available').checked=false;render()}
+sync()
+</script></body></html>

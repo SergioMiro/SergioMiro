@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {model as hall} from './host/model.js'
+import {model as stock} from './parts/model.js'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+const {decide,initial}=hall(),date='2028-10-10',rows=initial(date)
+const a={name:'Иван',date,time:'18:00',size:2,table:11}
+assert.equal(decide(rows,a).status,'Лист ожидания')
+assert.equal(decide(rows,{...a,time:'19:30'}).table,11)
+assert.equal(decide(rows,{...a,size:5,time:'19:30'}).table,0)
+assert.equal(decide(rows,{...a,date:'2028-10-11'}).table,11)
+assert.throws(()=>decide([], {...a,size:-1}))
+for(let i=1;i<=31;i++){
+ const {floor,number}=hall()
+ assert.equal(number(i),i<=13?100+i:187+i)
+ for(let n=1;n<=8;n++){
+ const ok=i<=10?n===1:i<=13?n>=2&&n<=4:i===19?n>=6:n<=6
+ assert.equal(decide([],{...a,level:floor(i),table:i,size:n,confirmed:true}).table,ok?i:0)
+ }
+}
+assert.equal(decide([],{...a,table:19,size:9}).table,0)
+assert.equal(decide([],{...a,table:0,level:2,size:6}).table,14)
+const s=stock(),p={name:'Лев',sku:'VK-414',qty:2,car:'Kia Rio',year:2019}
+assert.equal(s.search('диск Рио 2019').length,1)
+assert.equal(s.search('VK-414')[0].sku,p.sku)
+assert.equal(s.decide([],p).total,8400)
+assert.equal(s.decide([],{...p,year:2023}).total,null)
+assert.equal(s.decide([],{...p,qty:10}).status,'Под заказ')
+assert.throws(()=>s.decide([],{...p,qty:0}))
+for(const dir of ['host','parts']){
+ const flow=JSON.parse(readFileSync(dir+'/workflow.json'))
+ const run=(i,data)=>new Function('$input',flow.nodes[i].parameters.jsCode)({first:()=>data[0],all:()=>data})
+ const sample=run(4,run(3,run(2,[])))[0].json
+ assert.equal(sample.status,dir==='host'?'Бронь':'Сверить по VIN')
+}
+const port=process.env.TEST_PORT||'4189'
+const server=spawn(process.execPath,['server.mts'],{env:{...process.env,PORT:port,LAB_DB:':memory:'},stdio:['ignore','pipe','inherit']})
+try{
+ await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('server exited')})])
+ async function ask(app,body){
+ const r=await fetch('http://127.0.0.1:'+port+'/api/'+app+'?date='+date,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const data=await r.json();assert.ok(r.ok,JSON.stringify(data));return data
+ }
+ const id=crypto.randomUUID()
+ const first=await ask('host',{...a,id})
+ assert.equal(first.row.status,'Лист ожидания')
+ assert.equal((await ask('host',{...a,id})).rows.length,10)
+ await ask('host',{id:'A0',action:'close'})
+ assert.equal((await ask('host',{id,action:'retry'})).rows.find(x=>x.id===id).table,11)
+ const order=await ask('parts',{...p,id})
+ assert.equal(order.row.total,8400)
+ assert.equal((await ask('parts',{action:'close',id})).rows[0].status,'Обработана')
+ console.log('OK: restaurant, parts, workflow code, SQLite, HTTP',first.mode)
+}finally{server.kill()}
+
