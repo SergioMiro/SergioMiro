@@ -32,6 +32,8 @@ async function sync(data){
  return {rows,row}
 }
 `+js.slice(js.indexOf('function note'))
- new Function(embedded)
- writeFileSync(app+'/demo.html',read('index.html').replace('<link rel="stylesheet" href="style.css">','<style>'+read('style.css')+'</style>').replace('<script type="module" src="app.js"></script>',()=>'<script type="module">'+embedded+'</script>'))
+ const output=app==='host'?embedded.replace("hour='18:30',level=1","hour='18:30',level=2").replaceAll('localStorage','layoutCache').replace('Демо до перезагрузки','До обновления страницы'):embedded
+ const bundle=app==='host'?"const layoutCache={getItem:()=>null,setItem:()=>{}};"+output:output
+ new Function(bundle)
+ writeFileSync(app+'/demo.html',read('index.html').replace('<link rel="stylesheet" href="style.css">','<style>'+read('style.css')+'</style>').replace('<script type="module" src="app.js"></script>',()=>'<script type="module">'+bundle+'</script>'))
 }

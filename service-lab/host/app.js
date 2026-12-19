@@ -201,6 +201,7 @@ function render(){
  $('#count').textContent='Гостей: '+active.reduce((a,b)=>a+b.size,0)+' · свободно: '+(zones[level-1].length-active.length)
  $('#clock').value=hour
  $('#hours').innerHTML=[...new Set([...hours.filter(h=>h.endsWith('00')&&time(h)<=1380),hour])].sort().map(h=>'<button class="'+(h===hour?'on':'')+'">'+h+'</button>').join('')
+ const currentHour=$('#hours .on');if(currentHour)$('#hours').scrollLeft=currentHour.offsetLeft-$('#hours').offsetLeft-($('#hours').clientWidth-currentHour.offsetWidth)/2
  all('#hours button').forEach(b=>b.onclick=()=>{hour=b.textContent;render()})
  all('#levels button').forEach((b,i)=>{b.classList.toggle('on',i+1===level);b.onclick=()=>{level=i+1;$('#find').value='';render()}})
  plan.classList.toggle('moving',moving)
@@ -221,7 +222,7 @@ function render(){
  if(journal)timeline(ids,open)
  const filter=$('#filter').value
  const list=people.filter(r=>(filter==='Все'?!['Отменена','Завершена'].includes(r.status):filter==='Предзаказ'?r.preorder:filter==='Ждём оплату'?r.deposit&&!r.paid&&!['Отменена','Завершена'].includes(r.status):r.status===filter)&&[r.name,who(r),r.table?number(r.table):''].join(' ').toLowerCase().includes($('#find').value.trim().toLowerCase()))
- $('#list').innerHTML=list.map(r=>'<button class="guest"><span>'+r.time+'</span><b>'+esc(r.name)+'<small>'+r.status+' · гостей '+r.size+' · '+esc(who(r))+'</small><mark>'+[r.preorder?'Предзаказ':'',r.deposit?pay(r):''].filter(Boolean).join(' · ')+'</mark></b><em>'+(r.table?'№ '+number(r.table):'…')+'</em></button>').join('')||'Записей пока нет'
+ $('#list').innerHTML=list.map(r=>'<button class="guest" data-status="'+esc(r.status)+'"><span>'+r.time+'</span><b>'+esc(r.name)+'<small>'+r.status+' · гостей '+r.size+' · '+esc(who(r))+'</small><mark>'+[r.preorder?'Предзаказ':'',r.deposit?pay(r):''].filter(Boolean).join(' · ')+'</mark></b><em>'+(r.table?'№ '+number(r.table):'…')+'</em></button>').join('')||'Записей пока нет'
  all('.guest').forEach((b,i)=>b.onclick=()=>view(list[i]))
  const current=rota(),onDuty=available(current,hour)
  $('#summary').textContent=day.value+' · '+(current.team.length?summary(current.team)+' · '+hoursLabel(total(current.team)):'Смена не заполнена')

@@ -166,3 +166,85 @@ dialog input[type=checkbox]{accent-color:#703c31}
 .reportRow small{display:block;font-size:13px}.reportRow input{width:78px}
 .reportRow summary{cursor:pointer;color:var(--action)}
 #report .shiftFoot{gap:6px}
+/* Dining room desk */
+:root{--bg:#eff1ec;--paper:#fffefa;--ink:#202e29;--action:#843a2b;--line:#dce0d6;--muted:#5c6b60}
+body{font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#183b32;color:#f7f3e6;max-width:none;padding:13px max(3vw,calc((100vw - 1390px)/2));border:0;gap:20px;justify-content:start}
+header strong{font:bold 28px Georgia,serif;letter-spacing:-1px;gap:0;color:inherit}
+header strong span{color:#e8bc87;font-style:normal}
+header svg{width:36px;height:36px;margin-right:12px;color:#e8bc87}
+header small{color:#d9e0d6;font-size:13px}
+header nav{margin-left:auto;display:flex;gap:15px}
+#mode:before{background:#c3d894}
+header nav span{font-size:14px}
+main{padding-top:18px}
+h1,h2{font-family:"Segoe UI",Arial,sans-serif;font-weight:600;letter-spacing:-.035em}
+h1{font-size:clamp(26px,2.5vw,37px)}h2{font-size:23px}
+button.primary{padding:11px 18px;background:#8a392a}
+button.primary:hover{background:#763326}
+#shiftBtn,#setup,#zoom,#move{background:transparent;text-decoration:none;color:#3c5147;padding:8px 10px;border-radius:7px;font-size:14px}
+#shiftBtn,#setup{border:1px solid #c5cec3;padding:10px 16px}
+#zoom:hover,#move:hover,#setup:hover,#shiftBtn:hover{background:#dde6db}
+.tools{margin:14px 0;gap:10px;flex-wrap:nowrap}
+.tools input,.tools select{padding:8px 12px;font-size:14px;font-weight:600}
+#hours{max-width:none;flex:1;background:#dfe5db;gap:2px;padding:3px;border-radius:9px;scrollbar-width:none}
+#hours button{font-size:14px;flex:auto;padding:7px 9px;border-radius:6px;color:#45574c}
+#hours .on{background:#23483c;color:#fff}
+section{gap:16px;grid-template-columns:minmax(0,1.95fr) minmax(350px,1fr)}
+article,aside{padding:16px;border-radius:16px;box-shadow:0 3px 9px #14251c04}
+#views,#levels{background:#edf0e9;border:0;padding:3px;gap:2px;border-radius:8px}
+#levels button,#views button{font-size:14px;padding:7px 12px;border-radius:6px}
+#levels .on{background:#24483e}
+#views [aria-pressed=true]{box-shadow:0 1px 4px #25352420}
+#count{margin-right:auto;padding-left:5px;font-size:13px}
+.scroll{margin:13px 0 10px;background:#f6f3ec;border:1px solid #eeeade}
+#plan{margin:auto}
+.guide h2{font-family:Georgia,serif;font-weight:400}
+#plan .table{box-shadow:0 2px 1px #674c3526,0 4px 8px #69421e12}
+#plan .table small{font-size:1.65cqw}
+#plan .banquet small{font-size:2cqw}
+#plan .side-seating small{font-size:1.52cqw}
+#plan .stool{border-width:2px}
+#plan .booked,.booked,.legend span:nth-child(2):before{background:#285446;border-color:#285446}
+#plan .sat,.sat,.legend span:nth-child(3):before{background:#af4b31;border-color:#af4b31}
+#plan .table.soon,.legend span:nth-child(4):before{background:#f6de9c;border-color:#cfaa57}
+.legend{padding-top:1px}
+#help{text-align:center;margin-top:7px}
+aside{padding:18px 20px}
+aside select,#find{padding:9px 10px}
+#find{margin-top:14px;font-size:14px;background:#f7f8f3}
+#list{margin-top:14px}
+.guest{padding:15px 6px;grid-template-columns:47px 1fr auto;gap:10px}
+.guest>span{font-weight:600;font-size:15px;align-self:start}
+.guest b{font-size:15px}.guest small{font-size:13px;margin-top:4px}
+.guest em{font:600 13px "Segoe UI",sans-serif;padding:5px 8px;border-radius:6px;white-space:nowrap;background:#e1ece4;color:#214739}
+.guest[data-status="За столом"] em{background:#f8e3d9;color:#8b3623}
+.guest mark{margin-top:3px}
+.guest:hover{background:#f4f6ef}
+#team{margin-top:16px}
+#zones div{background:#f4f6f1}
+#zones label{border-top:1px solid #dfe6db;padding-top:6px}
+#zones select{background:#fffefa}
+#zones b{font-size:15px}
+#reportBtn{text-decoration:none}
+@media(min-width:1071px){#plan{max-width:clamp(590px,calc((100dvh - 330px)*1.316),900px)}}
+@media(max-width:1070px){section{grid-template-columns:minmax(0,1fr)}.tools{flex-wrap:wrap}#hours{flex-basis:100%}#plan{max-width:780px}}
+@media(max-width:700px){
+header{padding:10px 3vw;gap:8px}header>small,header nav span{display:none}header strong{font-size:23px}header svg{width:29px;height:29px;margin-right:6px}header small{font-size:11px}
+main{padding:12px 2.5vw}main>div:first-child{gap:6px}h1{font-size:23px}
+#shiftBtn,button#add{font-size:13px;padding:9px}
+article,aside{padding:11px}.tools{margin:10px 0}
+#levels button,#views button{padding:6px 9px;font-size:13px}
+#move,#zoom{padding:3px;font-size:12px}
+#count,.deskHead #count{order:4;width:auto;padding:0;font-size:12px}
+#desk:not(.journal) #move{order:6}#zoom{order:5}
+#plan .regular small{font-size:1.8cqw}
+#plan .side-seating small{font-size:1.55cqw}
+#plan .stool{border-width:1px}
+#plan.zoom{width:720px}
+#help,.legend{font-size:12px}
+#hours button{padding:6px 9px}
+#team nav{gap:4px}
+}
+@media(max-width:425px){main>div:first-child{flex-wrap:wrap}main>div:first-child nav{margin-left:auto}h1{font-size:20px}#count,.deskHead #count{font-size:11px}#move,#zoom{font-size:11px}.deskHead{gap:5px}.guide p{margin-top:1cqw}#team nav{width:100%}#setup,#reportBtn{font-size:13px;padding:8px}}
+
