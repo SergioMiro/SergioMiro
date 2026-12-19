@@ -74,3 +74,55 @@ main,header{padding-inline:3vw}article,aside{padding:18px}
 #sumHours{font-size:22px}
 #zones select{max-width:65%}
 @media(max-width:800px){.person{grid-template-columns:1fr 1fr 35px}.person output{grid-column:3;grid-row:2;font-size:12px}.person button{grid-row:1;grid-column:3}#roster{padding:14px}main>div:first-child nav{gap:6px}#shiftBtn,button#add{padding:10px}}
+dialog{box-shadow:0 22px 100px #25170838;max-height:93dvh;scrollbar-width:thin}
+dialog::backdrop{background:#241c1866;backdrop-filter:blur(3px)}
+dialog h2{font-size:30px;margin-bottom:16px}
+dialog button[aria-label^="Закрыть"]{border-radius:50%;width:34px;height:34px;background:#f1eee4;line-height:1}
+dialog form{gap:12px}dialog .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+dialog label{font-size:13px;gap:4px;color:#67594d}
+dialog input,dialog select,dialog textarea{background:#fffefb;color:#33271f;font-size:15px;padding:9px;border-color:#dad3c7;max-width:100%}
+dialog input[type=checkbox]{accent-color:#703c31}
+#extras{border-block:1px solid var(--line);padding:13px 0}
+#extras summary{font-size:14px;color:#703c31;cursor:pointer;font-weight:600}
+#extras>*+*{margin-top:10px}
+.submitBar,.shiftFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;bottom:-1px;padding:12px 0;background:var(--paper);z-index:2}
+#hint{font-size:13px;color:#465d3d;line-height:1.45}
+.submitBar:has(:disabled) #hint{color:#a0422f}
+#roster{padding:20px 24px 0}
+#roster h2{margin-bottom:12px}
+[data-job="0"]{--role:#884734}
+[data-job="1"]{--role:#97621d}
+[data-job="2"]{--role:#42604b}
+#totals,.axis{display:flex;justify-content:space-between;color:#766353}
+#totals{flex-wrap:wrap;gap:5px;margin-bottom:12px}
+#totals span{font-size:13px;color:var(--role);border-radius:6px;background:color-mix(in srgb,var(--role) 9%,white);padding:6px 9px;flex:auto;display:flex;justify-content:space-between;gap:4px}
+.axis{font-size:11px;font-variant-numeric:tabular-nums;margin-bottom:3px}
+#roster .person{grid-template-columns:minmax(0,1fr) 155px 105px 105px 70px 24px;gap:6px;align-items:center;padding:9px 0}
+#roster .person label{font-size:0;gap:0}
+#roster .person input,#roster .person select{font-size:14px;padding:6px;border-color:transparent;background:transparent}
+#roster .person :is(input,select):hover,#roster .person :is(input,select):focus{background:#fff;border-color:var(--line)}
+#roster .person input[name=name]{font-weight:600}
+#roster .person select{color:var(--role)}
+#roster .person output{font-weight:600;text-align:right}
+#roster .person button{color:#967d6c;padding:0}
+.track{grid-column:1/-1;position:relative;height:5px;background:repeating-linear-gradient(90deg,#ece8df 0 calc(25% - 1px),#cfc8bc calc(25% - 1px) 25%);border-radius:4px}
+.track i{position:absolute;height:100%;background:var(--role);border-radius:4px}
+#teamRows{margin-bottom:12px}
+.shiftFoot{border-top:1px solid var(--line);bottom:0}
+#roster p{font-size:12px}
+@media(max-width:800px){
+#roster{padding:16px 14px 0}
+#roster .person{grid-template-columns:minmax(0,1fr) 140px 60px 22px;gap:3px;padding:6px 0}
+#roster .person label:nth-child(3),#roster .person label:nth-child(4){grid-row:2;font-size:12px;display:flex;align-items:center;gap:4px;padding-left:5px}
+#roster .person output{grid-row:1;grid-column:3}
+#roster .person button{grid-column:4;grid-row:1}
+#roster .person input,#roster .person select{font-size:13px;padding:3px}
+#roster .person input[type=time]{width:93px}
+#roster .person label:nth-child(4){grid-column:2/4}
+#roster .person .track{grid-row:3}
+#totals span{font-size:12px;padding:5px}
+#sumHours{font-size:18px}
+#roster .flex{gap:6px}
+#roster .flex button{padding:10px;font-size:14px}
+}
+@media(max-width:410px){#roster .person{grid-template-columns:minmax(0,1fr) 117px 45px 18px}#roster .person select{font-size:12px}.submitBar{flex-wrap:wrap}dialog .pair{gap:6px}dialog input,dialog select{font-size:13px}}

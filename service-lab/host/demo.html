@@ -74,6 +74,58 @@ main,header{padding-inline:3vw}article,aside{padding:18px}
 #sumHours{font-size:22px}
 #zones select{max-width:65%}
 @media(max-width:800px){.person{grid-template-columns:1fr 1fr 35px}.person output{grid-column:3;grid-row:2;font-size:12px}.person button{grid-row:1;grid-column:3}#roster{padding:14px}main>div:first-child nav{gap:6px}#shiftBtn,button#add{padding:10px}}
+dialog{box-shadow:0 22px 100px #25170838;max-height:93dvh;scrollbar-width:thin}
+dialog::backdrop{background:#241c1866;backdrop-filter:blur(3px)}
+dialog h2{font-size:30px;margin-bottom:16px}
+dialog button[aria-label^="Закрыть"]{border-radius:50%;width:34px;height:34px;background:#f1eee4;line-height:1}
+dialog form{gap:12px}dialog .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+dialog label{font-size:13px;gap:4px;color:#67594d}
+dialog input,dialog select,dialog textarea{background:#fffefb;color:#33271f;font-size:15px;padding:9px;border-color:#dad3c7;max-width:100%}
+dialog input[type=checkbox]{accent-color:#703c31}
+#extras{border-block:1px solid var(--line);padding:13px 0}
+#extras summary{font-size:14px;color:#703c31;cursor:pointer;font-weight:600}
+#extras>*+*{margin-top:10px}
+.submitBar,.shiftFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;bottom:-1px;padding:12px 0;background:var(--paper);z-index:2}
+#hint{font-size:13px;color:#465d3d;line-height:1.45}
+.submitBar:has(:disabled) #hint{color:#a0422f}
+#roster{padding:20px 24px 0}
+#roster h2{margin-bottom:12px}
+[data-job="0"]{--role:#884734}
+[data-job="1"]{--role:#97621d}
+[data-job="2"]{--role:#42604b}
+#totals,.axis{display:flex;justify-content:space-between;color:#766353}
+#totals{flex-wrap:wrap;gap:5px;margin-bottom:12px}
+#totals span{font-size:13px;color:var(--role);border-radius:6px;background:color-mix(in srgb,var(--role) 9%,white);padding:6px 9px;flex:auto;display:flex;justify-content:space-between;gap:4px}
+.axis{font-size:11px;font-variant-numeric:tabular-nums;margin-bottom:3px}
+#roster .person{grid-template-columns:minmax(0,1fr) 155px 105px 105px 70px 24px;gap:6px;align-items:center;padding:9px 0}
+#roster .person label{font-size:0;gap:0}
+#roster .person input,#roster .person select{font-size:14px;padding:6px;border-color:transparent;background:transparent}
+#roster .person :is(input,select):hover,#roster .person :is(input,select):focus{background:#fff;border-color:var(--line)}
+#roster .person input[name=name]{font-weight:600}
+#roster .person select{color:var(--role)}
+#roster .person output{font-weight:600;text-align:right}
+#roster .person button{color:#967d6c;padding:0}
+.track{grid-column:1/-1;position:relative;height:5px;background:repeating-linear-gradient(90deg,#ece8df 0 calc(25% - 1px),#cfc8bc calc(25% - 1px) 25%);border-radius:4px}
+.track i{position:absolute;height:100%;background:var(--role);border-radius:4px}
+#teamRows{margin-bottom:12px}
+.shiftFoot{border-top:1px solid var(--line);bottom:0}
+#roster p{font-size:12px}
+@media(max-width:800px){
+#roster{padding:16px 14px 0}
+#roster .person{grid-template-columns:minmax(0,1fr) 140px 60px 22px;gap:3px;padding:6px 0}
+#roster .person label:nth-child(3),#roster .person label:nth-child(4){grid-row:2;font-size:12px;display:flex;align-items:center;gap:4px;padding-left:5px}
+#roster .person output{grid-row:1;grid-column:3}
+#roster .person button{grid-column:4;grid-row:1}
+#roster .person input,#roster .person select{font-size:13px;padding:3px}
+#roster .person input[type=time]{width:93px}
+#roster .person label:nth-child(4){grid-column:2/4}
+#roster .person .track{grid-row:3}
+#totals span{font-size:12px;padding:5px}
+#sumHours{font-size:18px}
+#roster .flex{gap:6px}
+#roster .flex button{padding:10px;font-size:14px}
+}
+@media(max-width:410px){#roster .person{grid-template-columns:minmax(0,1fr) 117px 45px 18px}#roster .person select{font-size:12px}.submitBar{flex-wrap:wrap}dialog .pair{gap:6px}dialog input,dialog select{font-size:13px}}
 </style><body><header><strong>Мясо<span>Love</span></strong><small>Краснодар, Красная, 109 · Концепт</small><nav><span>Книга бронирований</span><small id="mode">Демо</small></nav></header>
 <main><div class="flex"><h1>План посадки</h1><nav><button id="shiftBtn">Смена</button><button class="primary" id="add">＋ Новая бронь</button></nav></div>
 <div class="tools flex"><input type="date" aria-label="День" id="day"><nav id="hours"></nav><select id="clock" aria-label="Точное время"></select></div>
@@ -88,10 +140,10 @@ main,header{padding-inline:3vw}article,aside{padding:18px}
 <label>Время<select name="time"></select></label><label>Посадка<select name="duration"></select></label>
 <label>Этаж<select name="level"><option value="1">Первый</option><option value="2">Второй</option></select></label><label>Стол<select name="table"></select></label></div>
 <label>Кто обслуживает<select name="waiter"></select></label>
-<label class="check"><input name="required" type="checkbox"> Предзаказ обязателен</label><label>Предзаказ и время подачи<textarea name="preorder" maxlength="350" rows="2" placeholder="Блюда, количество, время подачи"></textarea></label>
+<details id="extras"><summary>Предзаказ, предоплата и пожелания</summary><label class="check"><input name="required" type="checkbox"> Предзаказ обязателен</label><label>Предзаказ и время подачи<textarea name="preorder" maxlength="350" rows="2" placeholder="Блюда, количество, время подачи"></textarea></label>
 <div class="pair"><label>Предоплата, ₽<input type="number" name="deposit" value="0" min="0" max="1000000" required></label><label class="check"><input type="checkbox" name="paid"> Внесена</label></div>
 <label>Пожелания<input name="notes" maxlength="200" placeholder="Детский стул, место у окна"></label>
-<p id="hint"></p><button class="primary">Сохранить</button></form></dialog><dialog id="roster"><button type="button" aria-label="Закрыть смену">×</button><h2>Смена на <span id="shiftDay"></span></h2><p id="totals"></p><div id="teamRows"></div><div class="flex"><button id="more">＋ Сотрудник</button><button id="example">Шаблон на 8 человек</button></div><p>Укажите 00:00 для конца смены в полночь. Часы считаются по графику.</p><div class="flex"><strong id="sumHours"></strong><button id="saveShift" class="primary">Сохранить смену</button></div></dialog><div id="message" role="status"></div><script type="module">function model(){
+</details><div class="submitBar"><p id="hint"></p><button class="primary">Сохранить</button></div></form></dialog><dialog id="roster"><button type="button" aria-label="Закрыть смену">×</button><h2>Смена <span id="shiftDay"></span></h2><div id="totals"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="teamRows"></div><div class="flex"><button id="more">＋ Сотрудник</button><button id="example">Шаблон на 8 человек</button></div><p>Укажите 00:00 для конца смены в полночь. Часы считаются по графику.</p><div class="flex shiftFoot"><strong id="sumHours"></strong><button id="saveShift" class="primary">Сохранить смену</button></div></dialog><div id="message" role="status"></div><script type="module">function model(){
  const seats=[...Array(10).fill(1),4,4,4,...Array(5).fill(6),20,...Array(12).fill(6)]
  const number=id=>(id<=13?100:187)+id
  const floor=id=>id>13?2:1
@@ -194,12 +246,12 @@ function tables(){
 }
 function book(table=0,r=null){
  key=r?.id||crypto.randomUUID();edit=!!r
- form.reset();form.hidden=false;$('#detail').innerHTML='';$('#title').textContent=r?'Изменить бронь':'Новая бронь'
+ form.reset();$("#extras").open=!!(r?.preorder||r?.deposit||r?.notes||r?.required);form.hidden=false;$('#detail').innerHTML='';$('#title').textContent=r?'Изменить бронь':'Новая бронь'
  input('level').value=level;tables()
  const fields={date:day.value,time:hour,table,size:table===19?6:table&&table<=10?1:level===2?4:2,duration:120,...r}
  for(const k of ['date','name','time','duration','size','table','preorder','waiter','notes','deposit'])if(fields[k]!=null)input(k).value=fields[k]
  for(const k of ['required','paid'])input(k).checked=!!fields[k]
- waiters(r?.waiter||"");hint();if(!dialog.open)dialog.showModal()
+ waiters(r?.waiter||"");hint();if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 }
 function data(){
  const d=Object.fromEntries(new FormData(form))
@@ -320,25 +372,32 @@ function collect(){
 }
 function totals(){
  const team=collect()
- $('#totals').textContent=summary(team)
+ $('#totals').innerHTML=roles.map((role,i)=>'<span data-job="'+i+'">'+role+' <b>'+team.filter(p=>p.role===role).length+'</b></span>').join('')
+ all('.person').forEach((row,i)=>{
+  const p=team[i]
+  row.dataset.job=roles.indexOf(p.role)
+  const bar=row.querySelector('.track i')
+  bar.style.left=(p.start?time(p.start)/14.4:0)+'%'
+  bar.style.width=minutes(p)/14.4+'%'
+ })
  $('#sumHours').textContent='Всего '+hoursLabel(total(team))
  all('.person output').forEach((el,i)=>el.textContent=hoursLabel(minutes(team[i])))
 }
 function person(p={name:'',role:roles[2],start:'12:00',end:'22:00'}){
  const row=document.createElement('div');row.className='person'
- row.innerHTML='<label>Имя<input name="name" maxlength="30" placeholder="Имя"></label><label>Роль<select name="role">'+roles.map(r=>opt(r)).join('')+'</select></label><label>С<input name="start" type="time"></label><label>До<input name="end" type="time"></label><output></output><button aria-label="Убрать из смены">×</button>'
+ row.innerHTML='<label>Имя<input name="name" maxlength="30" placeholder="Имя"></label><label>Роль<select name="role">'+roles.map(r=>opt(r)).join('')+'</select></label><label>С<input name="start" type="time"></label><label>До<input name="end" type="time"></label><output></output><button aria-label="Убрать из смены">×</button><div class="track" aria-hidden="true"><i></i></div>'
  for(const el of row.querySelectorAll('input,select'))el.value=p[el.name]
  row.querySelector('button').onclick=()=>{row.remove();totals()}
  $('#teamRows').append(row);totals()
 }
 function populate(team){$('#teamRows').replaceChildren();team.forEach(person);totals()}
 $('#teamRows').oninput=totals
-$('#more').onclick=()=>person()
+$('#more').onclick=()=>{person();$('#teamRows .person:last-child input').focus()}
 $('#example').onclick=()=>{if(!collect().length||confirm('Заменить текущий состав примером?'))populate(example().team)}
 $('#shiftBtn').onclick=$('#setup').onclick=()=>{
  if(!day.value)return note('Сначала выберите дату')
- $('#shiftDay').textContent=day.value.split('-').reverse().join('.')
- populate(rota().team);roster.showModal()
+ $('#shiftDay').textContent='· '+new Date(day.value+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})
+ populate(rota().team);roster.showModal();roster.scrollTop=0
 }
 roster.querySelector('button').onclick=()=>roster.close()
 $('#saveShift').onclick=async()=>{

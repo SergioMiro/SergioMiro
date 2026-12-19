@@ -45,12 +45,12 @@ function tables(){
 }
 function book(table=0,r=null){
  key=r?.id||crypto.randomUUID();edit=!!r
- form.reset();form.hidden=false;$('#detail').innerHTML='';$('#title').textContent=r?'Изменить бронь':'Новая бронь'
+ form.reset();$("#extras").open=!!(r?.preorder||r?.deposit||r?.notes||r?.required);form.hidden=false;$('#detail').innerHTML='';$('#title').textContent=r?'Изменить бронь':'Новая бронь'
  input('level').value=level;tables()
  const fields={date:day.value,time:hour,table,size:table===19?6:table&&table<=10?1:level===2?4:2,duration:120,...r}
  for(const k of ['date','name','time','duration','size','table','preorder','waiter','notes','deposit'])if(fields[k]!=null)input(k).value=fields[k]
  for(const k of ['required','paid'])input(k).checked=!!fields[k]
- waiters(r?.waiter||"");hint();if(!dialog.open)dialog.showModal()
+ waiters(r?.waiter||"");hint();if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 }
 function data(){
  const d=Object.fromEntries(new FormData(form))
@@ -171,25 +171,32 @@ function collect(){
 }
 function totals(){
  const team=collect()
- $('#totals').textContent=summary(team)
+ $('#totals').innerHTML=roles.map((role,i)=>'<span data-job="'+i+'">'+role+' <b>'+team.filter(p=>p.role===role).length+'</b></span>').join('')
+ all('.person').forEach((row,i)=>{
+  const p=team[i]
+  row.dataset.job=roles.indexOf(p.role)
+  const bar=row.querySelector('.track i')
+  bar.style.left=(p.start?time(p.start)/14.4:0)+'%'
+  bar.style.width=minutes(p)/14.4+'%'
+ })
  $('#sumHours').textContent='Всего '+hoursLabel(total(team))
  all('.person output').forEach((el,i)=>el.textContent=hoursLabel(minutes(team[i])))
 }
 function person(p={name:'',role:roles[2],start:'12:00',end:'22:00'}){
  const row=document.createElement('div');row.className='person'
- row.innerHTML='<label>Имя<input name="name" maxlength="30" placeholder="Имя"></label><label>Роль<select name="role">'+roles.map(r=>opt(r)).join('')+'</select></label><label>С<input name="start" type="time"></label><label>До<input name="end" type="time"></label><output></output><button aria-label="Убрать из смены">×</button>'
+ row.innerHTML='<label>Имя<input name="name" maxlength="30" placeholder="Имя"></label><label>Роль<select name="role">'+roles.map(r=>opt(r)).join('')+'</select></label><label>С<input name="start" type="time"></label><label>До<input name="end" type="time"></label><output></output><button aria-label="Убрать из смены">×</button><div class="track" aria-hidden="true"><i></i></div>'
  for(const el of row.querySelectorAll('input,select'))el.value=p[el.name]
  row.querySelector('button').onclick=()=>{row.remove();totals()}
  $('#teamRows').append(row);totals()
 }
 function populate(team){$('#teamRows').replaceChildren();team.forEach(person);totals()}
 $('#teamRows').oninput=totals
-$('#more').onclick=()=>person()
+$('#more').onclick=()=>{person();$('#teamRows .person:last-child input').focus()}
 $('#example').onclick=()=>{if(!collect().length||confirm('Заменить текущий состав примером?'))populate(example().team)}
 $('#shiftBtn').onclick=$('#setup').onclick=()=>{
  if(!day.value)return note('Сначала выберите дату')
- $('#shiftDay').textContent=day.value.split('-').reverse().join('.')
- populate(rota().team);roster.showModal()
+ $('#shiftDay').textContent='· '+new Date(day.value+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})
+ populate(rota().team);roster.showModal();roster.scrollTop=0
 }
 roster.querySelector('button').onclick=()=>roster.close()
 $('#saveShift').onclick=async()=>{
