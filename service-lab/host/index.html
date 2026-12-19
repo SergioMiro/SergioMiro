@@ -1,20 +1,20 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>МясоLove · Посадка · Демонстрация</title><link rel="stylesheet" href="style.css"><body><header><strong>Мясо<span>Love</span></strong><small>Краснодар, Красная, 109 · Концепт</small><nav><span>Книга бронирований</span><small id="mode">Демо</small></nav></header>
-<main><div class="flex"><h1>План посадки</h1><button class="primary" id="add">＋ Новая бронь</button></div>
+<main><div class="flex"><h1>План посадки</h1><nav><button id="shiftBtn">Смена</button><button class="primary" id="add">＋ Новая бронь</button></nav></div>
 <div class="tools flex"><input type="date" aria-label="День" id="day"><nav id="hours"></nav><select id="clock" aria-label="Точное время"></select></div>
 <section><article><div class="flex"><nav id="levels"><button>1 этаж</button><button>2 этаж</button></nav><small id="count"></small><button id="zoom">Увеличить</button><button id="move">Расставить столы</button></div><div class="scroll"><div id="plan"></div></div><button hidden id="restore">Вернуть исходный план этажа</button>
 <div class="legend"><span>Свободен</span><span>Бронь</span><span>За столом</span><span>Скоро придут</span></div><p id="help">Нажмите на свободный стол, чтобы принять бронь.</p></article>
 <aside><div class="flex"><h2>Гости</h2><select id="filter" aria-label="Фильтр"><option>Все</option><option>Бронь</option><option>Лист ожидания</option><option>За столом</option><option>Предзаказ</option><option>Ждём оплату</option><option>Завершена</option><option>Отменена</option></select></div><input type="search" aria-label="Найти гостя" placeholder="Имя, стол или официант" id="find"><div id="list"></div></aside></section>
-<article id="team"><div class="flex"><h2>Команда смены</h2><small>Распределение столов на выбранную дату</small></div><div id="zones"></div></article>
+<article id="team"><div class="flex"><h2>Команда смены</h2><button id="setup">Настроить смену</button></div><p id="summary"></p><div id="zones"></div></article>
 <footer>Самостоятельный учебный проект по мотивам «МясоLove». План условный, гости и сотрудники вымышлены. Платежи и бронирования в ресторан не отправляются.</footer></main>
 <dialog><button type="button" aria-label="Закрыть" onclick="this.parentNode.close()">×</button><h2 id="title"></h2><div id="detail"></div><form>
 <label>Имя гостя<input required maxlength="55" name="name" placeholder="Анна"></label>
 <div class="pair"><label>Дата<input type="date" name="date" required></label><label>Гостей<input name="size" type="number" min="1" max="30" required value="2"></label>
 <label>Время<select name="time"></select></label><label>Посадка<select name="duration"></select></label>
 <label>Этаж<select name="level"><option value="1">Первый</option><option value="2">Второй</option></select></label><label>Стол<select name="table"></select></label></div>
-<label class="check" id="large" hidden><input type="checkbox" name="confirmed"> Рассадку за №206 согласовали с залом</label><label>Официант<select name="waiter"></select></label>
+<label>Кто обслуживает<select name="waiter"></select></label>
 <label class="check"><input name="required" type="checkbox"> Предзаказ обязателен</label><label>Предзаказ и время подачи<textarea name="preorder" maxlength="350" rows="2" placeholder="Блюда, количество, время подачи"></textarea></label>
 <div class="pair"><label>Предоплата, ₽<input type="number" name="deposit" value="0" min="0" max="1000000" required></label><label class="check"><input type="checkbox" name="paid"> Внесена</label></div>
 <label>Пожелания<input name="notes" maxlength="200" placeholder="Детский стул, место у окна"></label>
-<p id="hint"></p><button class="primary">Сохранить</button></form></dialog><div id="message" role="status"></div><script type="module" src="app.js"></script></body></html>
+<p id="hint"></p><button class="primary">Сохранить</button></form></dialog><dialog id="roster"><button type="button" aria-label="Закрыть смену">×</button><h2>Смена на <span id="shiftDay"></span></h2><p id="totals"></p><div id="teamRows"></div><div class="flex"><button id="more">＋ Сотрудник</button><button id="example">Шаблон на 8 человек</button></div><p>Укажите 00:00 для конца смены в полночь. Часы считаются по графику.</p><div class="flex"><strong id="sumHours"></strong><button id="saveShift" class="primary">Сохранить смену</button></div></dialog><div id="message" role="status"></div><script type="module" src="app.js"></script></body></html>
 
 

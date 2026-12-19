@@ -14,12 +14,12 @@ assert.throws(()=>decide([], {...a,size:-1}))
 for(let i=1;i<=31;i++){
  const {floor,number}=hall()
  assert.equal(number(i),i<=13?100+i:187+i)
- for(let n=1;n<=8;n++){
- const ok=i<=10?n===1:i<=13?n>=2&&n<=4:i===19?n>=6:n<=6
- assert.equal(decide([],{...a,level:floor(i),table:i,size:n,confirmed:true}).table,ok?i:0)
+ for(let n=1;n<=21;n++){
+ const ok=i<=10?n===1:i<=13?n>=2&&n<=4:i===19?n>=6&&n<=20:n<=6
+ assert.equal(decide([],{...a,level:floor(i),table:i,size:n}).table,ok?i:0)
  }
 }
-assert.equal(decide([],{...a,table:19,size:9}).table,0)
+assert.equal(decide([],{...a,table:19,size:20}).table,19)
 assert.equal(decide([],{...a,table:0,level:2,size:6}).table,14)
 const s=stock(),p={name:'Лев',sku:'VK-414',qty:2,car:'Kia Rio',year:2019}
 assert.equal(s.search('диск Рио 2019').length,1)
@@ -48,6 +48,19 @@ try{
  assert.equal((await ask('host',{...a,id})).rows.length,10)
  await ask('host',{id:'A0',action:'close'})
  assert.equal((await ask('host',{id,action:'retry'})).rows.find(x=>x.id===id).table,11)
+ const banquet={...a,id:crypto.randomUUID(),level:2,table:19,size:20,time:'13:00'}
+ assert.equal((await ask('host',banquet)).row.table,19)
+ assert.equal((await ask('host',{...banquet,id:crypto.randomUUID(),size:21,time:'15:00'})).row.table,0)
+ const desk=hall(),rota=desk.example()
+ assert.equal(rota.team.length,8)
+ assert.equal(desk.available(rota,'18:00',120).length,7)
+ assert.equal(desk.available(rota,'21:00',120).length,3)
+ assert.throws(()=>desk.validate({team:[rota.team[0],rota.team[0]],zones:{}}))
+ const shifts=(await ask('host',{action:'shift',date,rota})).shifts
+ assert.deepEqual(shifts[date].team,rota.team)
+ const named=await ask('host',{...a,id:crypto.randomUUID(),time:'15:00',table:12,waiter:'Лиза'})
+ assert.equal(named.row.waiter,'Лиза')
+ assert.throws(()=>desk.validate({team:[],zones:{}},named.rows))
  const order=await ask('parts',{...p,id})
  assert.equal(order.row.total,8400)
  assert.equal((await ask('parts',{action:'close',id})).rows[0].status,'Обработана')

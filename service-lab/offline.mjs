@@ -6,6 +6,10 @@ for(const app of ['host','parts']){
 async function sync(data){
  const desk=model()
  if(!data) rows=desk.initial(today)
+ ${app==='host'?`if(!data)rotas[today]=desk.example()
+ if(data?.action==='shift'){
+ try{rotas[data.date]=desk.validate(data.rota,rows.filter(r=>r.date===data.date));render();return {rows}}catch(e){alert(e.message);return}
+ }` : ''}
  let row
  if(data){
  const old=rows.find(x=>x.id===data.id)

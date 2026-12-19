@@ -43,6 +43,7 @@ let rows=[],busy=false
 async function sync(data){
  const desk=model()
  if(!data) rows=desk.initial(today)
+ 
  let row
  if(data){
  const old=rows.find(x=>x.id===data.id)

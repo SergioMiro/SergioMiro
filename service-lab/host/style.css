@@ -33,8 +33,10 @@ main,header{padding-inline:3vw}article,aside{padding:18px}
 
 
 
-#plan .banquet{width:26%;height:9.8%;border-radius:4cqw}
-#plan .banquet i{width:12%}
+#plan .banquet{width:46%;height:20%;border-radius:2.6cqw}
+#plan .banquet i{width:6%;height:11%;top:-15%}
+#plan .banquet i:nth-child(even){bottom:-15%}
+#plan .banquet small{font-size:1.95cqw;margin-top:.4cqw}
 [hidden]{display:none!important}
 #restore{color:#87482c;text-decoration:underline}
 @media(max-width:1070px){section{grid-template-columns:minmax(0,1fr)}#hours{order:3;max-width:100%}aside,article{min-width:0}}
@@ -60,3 +62,15 @@ main,header{padding-inline:3vw}article,aside{padding:18px}
 #plan .sofa{width:9.6%;height:15%;border-radius:1cqw}
 #plan .sofa i,#plan .sofa i:nth-child(even){left:-22%!important;width:15%;height:23%;top:12%;bottom:auto;border-radius:5px 0 0 5px;transform:none}
 #plan .sofa i:nth-child(even){top:65%}
+
+#shiftBtn,#setup,#more,#example{padding:9px 13px;background:#ede8dd;border-radius:9px}
+#roster{width:min(900px,96vw);max-height:92vh}
+#roster p,#summary{font-size:14px;color:#695648;margin:14px 0}
+.person{display:grid;grid-template-columns:1.5fr 1.6fr 1fr 1fr 85px 32px;gap:8px;align-items:end;border-top:1px solid var(--line);padding:10px 0}
+.person input,.person select{padding:8px 4px;width:100%;font-size:14px}
+.person label{min-width:0;font-size:12px;gap:4px}
+.person button,.person output{align-self:center}
+.person button{font-size:20px}.person output{font-size:14px}
+#sumHours{font-size:22px}
+#zones select{max-width:65%}
+@media(max-width:800px){.person{grid-template-columns:1fr 1fr 35px}.person output{grid-column:3;grid-row:2;font-size:12px}.person button{grid-row:1;grid-column:3}#roster{padding:14px}main>div:first-child nav{gap:6px}#shiftBtn,button#add{padding:10px}}
