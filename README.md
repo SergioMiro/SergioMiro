@@ -3,7 +3,7 @@
 
 Разрабатываю веб-приложения, сайты на Tilda и инструменты для работы с заявками. Подключаю API, проектирую чат-ботов и прототипы ИИ-помощников. Работаю с Java, Python, React, TypeScript и PostgreSQL.
 
-[Консультант «Слой»](https://sloy-assistant.robustokapi32768.chatgpt.site/) · [Заявки «Пульс»](https://mswebstudio-apps.robustokapi32768.chatgpt.site/pulse/) · [Встречи «Протокол»](https://mswebstudio-apps.robustokapi32768.chatgpt.site/minutes/)
+[Консультант «Слой»](https://sloy-assistant.robustokapi32768.chatgpt.site/) · [Заявки «Пульс»](https://mswebstudio-apps.robustokapi32768.chatgpt.site/pulse/) · [Встречи «Протокол»](https://protocol-meeting-ai.vercel.app/)
 
 [Портфолио](https://m-webstudio.ru/) · [Хабр Карьера](https://career.habr.com/sergio_miro) · [Telegram](https://t.me/se_mi_tilda)
 
@@ -29,14 +29,18 @@
 [Попробовать «Пульс»](https://mswebstudio-apps.robustokapi32768.chatgpt.site/pulse/) · Откройте пример заявки магазина винила. Проверьте бюджет и контакт, сохраните карточку и переведите её в работу.
 
 ## Протокол
-После встречи команда получает список решений, задач с ответственными и открытых вопросов. В рабочей версии можно загрузить расшифровку в TXT, SRT или VTT. Разбор выполняется локально в Python.
 
-![Решения и задачи после встречи в Протоколе](previews/minutes.png)
+[Открыть приложение](https://protocol-meeting-ai.vercel.app/) · [Исходный код, тесты и запуск](https://github.com/SergioMiro/protocol-meeting-ai)
 
-[Попробовать «Протокол»](https://mswebstudio-apps.robustokapi32768.chatgpt.site/minutes/) · Откройте пример встречи, посмотрите разбор и сохраните его. Измените статус задачи и проверьте историю.
+После созвона хочется быстро проверить, кто что обещал. Я сделал «Протокол», чтобы из списка поручений можно было сразу перейти к словам участника встречи. Нажмите на задачу, сверьте цитату и скопируйте итоги в чат команды.
 
-### Как попробовать
-Демо открываются без регистрации. Примеры вымышлены, результаты разбора подготовлены заранее. Изменения сохраняются в памяти до обновления страницы. В серверной версии Java API записывает изменения в PostgreSQL и проверяет версию при сохранении карточки.
+Сервер на Python проверяет цитаты по исходному тексту. В опубликованной версии расшифровку обрабатывает DeepSeek. Для знакомства с интерфейсом есть готовый пример без обращения к модели.
+
+![Задача с открытой цитатой из встречи](https://raw.githubusercontent.com/SergioMiro/protocol-meeting-ai/main/docs/meeting.png)
+
+### Офлайн-примеры
+
+В ранних версиях «Пульса» и «Протокола» можно попробовать редактирование карточек на вымышленных данных. В серверной версии «Пульса» Java API записывает изменения в PostgreSQL и проверяет версию при сохранении карточки.
 
 Для работы офлайн откройте файл [Пульс](demos/pulse.html) или [Протокол](demos/minutes.html), нажмите **Download raw file** и откройте HTML в браузере.
 
@@ -46,4 +50,4 @@
 - [Laika Groom](https://laikagroom.tilda.ws/) · Владелец собаки подбирает услугу и переходит к записи в нужный филиал.
 
 ## Selected work
-I build web applications and automate customer requests. [TREKMI](https://trekmiapp.ru/welcome/index.html) connects coaches and clients through shared training plans and video feedback. Pulse turns incoming enquiries into lead records. Minutes turns meeting transcripts into tasks and decisions. The demos use sample data and run locally in a browser.
+I build web applications and automate customer requests. [TREKMI](https://trekmiapp.ru/welcome/index.html) connects coaches and clients through shared training plans and video feedback. Pulse turns incoming enquiries into lead records. [Protocol](https://github.com/SergioMiro/protocol-meeting-ai) extracts decisions and tasks from meeting transcripts. Each task links back to the speaker’s words.
