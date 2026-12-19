@@ -21,13 +21,20 @@ for(let i=1;i<=31;i++){
 }
 assert.equal(decide([],{...a,table:19,size:20}).table,19)
 assert.equal(decide([],{...a,table:0,level:2,size:6}).table,14)
-const s=stock(),p={name:'Лев',sku:'VK-414',qty:2,car:'Kia Rio',year:2019}
-assert.equal(s.search('диск Рио 2019').length,1)
-assert.equal(s.search('VK-414')[0].sku,p.sku)
-assert.equal(s.decide([],p).total,8400)
-assert.equal(s.decide([],{...p,year:2023}).total,null)
+const s=stock(),p={name:'Лев',sku:'DT-104',note:'клапан',qty:2,car:'MAN TGX',year:2019}
+assert.equal(s.search('клапан МАН TGX').length,1)
+assert.equal(s.search('DT-104')[0].sku,p.sku)
+assert.equal(s.decide([],p).total,10000)
+assert.equal(s.decide([],{...p,car:'DAF XF'}).total,null)
 assert.equal(s.decide([],{...p,qty:10}).status,'Под заказ')
 assert.throws(()=>s.decide([],{...p,qty:0}))
+assert.equal(s.consult('Нужен клапан').list.length,2)
+assert.equal(s.consult('на МАН TGX',s.consult('Нужен клапан').state).list[0].sku,p.sku)
+assert.equal(s.consult('81639106007').list[0].sku,'53994')
+assert.equal(s.consult('мотор на КамАЗ 5490').list.length,1)
+assert.equal(s.consult('коробка на Scania').list.length,0)
+assert.equal(s.decide([],{...p,sku:'manual'}).status,'Ручной подбор')
+assert.equal(s.decide([],{...p,sku:'DT-307',car:'Volvo FH4',year:2023}).total,null)
 for(const dir of ['host','parts']){
  const flow=JSON.parse(readFileSync(dir+'/workflow.json'))
  const run=(i,data)=>new Function('$input',flow.nodes[i].parameters.jsCode)({first:()=>data[0],all:()=>data})
@@ -68,7 +75,7 @@ try{
  assert.equal((await ask('host',{action:'shift',date,rota})).shifts[date].team[3].actual,510)
  assert.equal((await ask('host',{action:'finish',id:'A5'})).rows.find(x=>x.id==='A5').waiter,'Илья')
  const order=await ask('parts',{...p,id})
- assert.equal(order.row.total,8400)
+ assert.equal(order.row.total,10000)
  assert.equal((await ask('parts',{action:'close',id})).rows[0].status,'Обработана')
  console.log('OK: restaurant, parts, workflow code, SQLite, HTTP',first.mode)
 }finally{server.kill()}

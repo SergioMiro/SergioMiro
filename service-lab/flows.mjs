@@ -1,7 +1,7 @@
 import {writeFileSync} from 'node:fs'
 for(const app of ['host','parts']){
  const {model}=await import('./'+app+'/model.js')
- const request=app==='host'?{id:'R1',name:'Анна',date:'2027-05-15',time:'19:00',size:4}:{id:'P1',name:'Анна',sku:'VK-414',car:'Kia Rio',year:2019,qty:2}
+ const request=app==='host'?{id:'R1',name:'Анна',date:'2027-05-15',time:'19:00',size:4}:{id:'P1',name:'Анна',sku:'DT-104',note:'клапан',car:'MAN TGX',year:2019,qty:2}
  const code='const {rows,request}=$input.first().json.body;const desk=('+model.toString()+')();return [{json:desk.decide(rows,request)}]'
  const nodes=[
  ['Вход','webhook',2,{httpMethod:'POST',path:'desk-'+app,responseMode:'lastNode',responseData:'firstEntryJson',options:{}},0,0],

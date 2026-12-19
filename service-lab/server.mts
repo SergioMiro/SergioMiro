@@ -65,7 +65,7 @@ createServer(async(req,res)=>{
   const previous=app==='host'&&data.action==='edit'?list.find(x=>x.id===data.id):null
   if((!previous&&!/^[\da-f-]{36}$/.test(data.id))||typeof data.name!=='string'||!data.name.trim()||data.name.length>60)throw Error('Укажите имя')
   if(!previous&&list.some(x=>x.id===data.id))return reply(state())
-  const r={id:data.id,name:data.name.trim(),...(app==='host'?{date:data.date,time:data.time,size:+data.size,table:+data.table||0,level:+data.level||1,waiter:String(data.waiter||''),duration:+data.duration||120,deposit:+data.deposit||0,paid:!!data.paid,preorder:String(data.preorder||''),required:!!data.required,notes:String(data.notes||'')}:{sku:data.sku,qty:+data.qty,car:String(data.car),year:+data.year})}
+  const r={id:data.id,name:data.name.trim(),...(app==='host'?{date:data.date,time:data.time,size:+data.size,table:+data.table||0,level:+data.level||1,waiter:String(data.waiter||''),duration:+data.duration||120,deposit:+data.deposit||0,paid:!!data.paid,preorder:String(data.preorder||''),required:!!data.required,notes:String(data.notes||'')}:{sku:data.sku,qty:+data.qty,car:String(data.car||'').slice(0,60),year:+data.year||0,note:String(data.note||'').slice(0,900),city:String(data.city||'').slice(0,60)})}
   let row=m.decide(list,r)
   if(process.env.N8N==='1'){
    const remote=await fetch('http://127.0.0.1:5678/webhook/desk-'+app,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows:list,request:r}),signal:AbortSignal.timeout(6000)})

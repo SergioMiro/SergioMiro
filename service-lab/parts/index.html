@@ -1,7 +1,22 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Контур / Подбор запчастей</title><link rel="stylesheet" href="style.css"><body><header><strong><i>///</i> КОНТУР</strong><nav><button id="stock" class="on">Склад</button><button id="queue">Заявки <b id="badge"></b></button></nav><small id="mode">Демо</small></header>
-<main><section id="catalog"><div class="flex"><h1>Подбор детали</h1><small>Учебный склад / 01</small></div>
-<div class="tools"><input type="search" id="query" aria-label="Поиск" placeholder="Артикул, деталь или «диск Рио 2019»"><select id="car" aria-label="Модель"><option value="">Все модели</option></select><label><input type="checkbox" id="available"> В наличии</label></div>
-<div class="grid"><article><div class="flex"><b id="found"></b><button id="clear">Сбросить</button></div><div id="items"></div></article><aside id="card"></aside></div></section>
-<section id="orders" hidden><h1>Заявки менеджеру</h1><div id="requests"></div></section>
-<footer>Демонстрационные артикулы, цены и применяемость. Перед покупкой сверьте деталь по VIN.</footer></main>
-<dialog><button type="button" onclick="this.parentNode.close()" aria-label="Закрыть">×</button><h2>Новая заявка</h2><form><b id="product"></b><label>Имя клиента<input required maxlength="55" name="name" placeholder="Иван"></label><label>Автомобиль<select name="car"></select></label><div class="pair"><label>Год выпуска<input name="year" type="number" required min="1960" max="2030"></label><label>Штук<input name="qty" type="number" min="1" max="30" value="1" required></label></div><p id="hint"></p><button class="primary">Передать менеджеру</button></form></dialog><div id="message" role="status"></div><script type="module" src="app.js"></script></body></html>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DriveTruck · Подбор запчастей</title><link rel="stylesheet" href="style.css">
+<header><div><strong><i>///</i> DriveTruck</strong><nav><button id="find" class="active">Подбор</button><button id="orders">Заявки <b id="count">0</b></button></nav><small id="mode">Локально</small></div></header>
+<main><section id="desk"><div class="intro"><div><small>ГРУЗОВАЯ РАЗБОРКА &nbsp; / &nbsp; КРАСНОДАР</small><h1>Подбор запчастей</h1></div>
+<svg viewBox="0 0 300 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+<path d="M20 81V50L31 14Q33 6 47 6H104V62H253L259 81H235Q231 52 199 56Q183 56 179 81H93Q88 58 70 58T46 81Z" fill="#faf9f5"/>
+<path d="M24 44L34 17H78V44ZM82 15H98V56H82ZM23 49H47V65H23ZM23 70H42V77H23ZM52 51H75M104 65H173V81H104ZM119 65V81M158 65V81M134 62V57H192M105 14L119 48V61M250 64H264V74H257"/>
+<path fill="currentColor" d="M33 20H44L34 42H26ZM24 52H44V61H24ZM108 69H115V77H108Z"/>
+<g fill="#ebeae4" stroke-width="5"><circle cx="69" cy="79" r="16"/><circle cx="207" cy="79" r="16"/></g><circle cx="69" cy="79" r="7"/><circle cx="207" cy="79" r="7"/>
+<path stroke="#cf421b" stroke-width="4" d="M85 29H96M85 36H96M85 43H96M233 44H295M248 51H280"/></svg></div>
+<div class="columns"><article><div class="bar"><h2>Консультант</h2><button id="reset">Новый диалог</button></div>
+<div id="chat" role="log"></div><div id="tips"></div>
+<form id="ask"><input id="msg" required maxlength="180" placeholder="Деталь, модель или номер…" aria-label="Сообщение"><button class="primary">Спросить</button></form></article>
+<article><div class="bar"><h2 id="title">Каталог</h2><button id="all">Показать всё</button></div>
+<input id="filter" type="search" placeholder="Поиск по каталогу" aria-label="Поиск по каталогу"><div id="list"></div><button id="manual">Не нашли деталь? Запросить подбор</button></article></div></section>
+<section id="queue" hidden><h1>Заявки менеджера</h1><div id="cards"></div></section>
+<footer>Независимый проект для портфолио. Цены и остатки условные. Заявки остаются здесь и не отправляются в DriveTruck.</footer></main>
+<dialog><form id="order"><div class="bar"><h2>Заявка менеджеру</h2><button type="button" id="cancel">Закрыть</button></div><h3 id="item"></h3>
+<label>Автомобиль<input name="car" required maxlength="60" placeholder="Марка и модель"></label>
+<div class="pair"><label>Год выпуска<input name="year" type="number" min="1950" placeholder="Если известен"></label><label>Количество<input name="qty" type="number" min="1" max="30" required value="1"></label></div>
+<label>Город доставки<input name="city" maxlength="60" placeholder="Или самовывоз"></label>
+<label>Что нужно проверить<textarea name="note" required maxlength="900" rows="3"></textarea></label><p id="estimate"></p>
+<button class="primary">Создать заявку</button></form></dialog><script type="module" src="app.js"></script></html>
