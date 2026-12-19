@@ -212,12 +212,18 @@ function render(){
  const n=seats[id-1],x=active.find(r=>r.table===id),next=open.find(r=>r.table===id&&time(r.time)>time(hour)),b=document.createElement('button')
  const [px,py]=pos[id]||zones[level-1][id-(level===1?1:14)]
  b.style.left=px+'%';b.style.top=py+'%'
- b.className='table '+(id===19?'banquet':id<=10?'stool':id<=13?'sofa':'regular')+(x?x.status==='За столом'?' sat':' booked':next&&time(next.time)-time(hour)<120?' soon':'')
+ b.className='table '+(id===19?'banquet':id<=10?'stool':id<=13?'sofa':'regular')+(x?x.status==='За столом'?' sat':' booked':'')
  if(number(id)>=207&&number(id)<=212)b.classList.add('side-seating')
+ const gap=(next?time(next.time):1440)-time(hour)
+ const subtitle=x?(id===19?'Гостей '+x.size+' из 20':id<=10?'':x.size+' чел.'):next?'до '+next.time:id===19?'6–20 гостей':id<=10?'':staff(id)
  const count=id===19?20:id<=10?0:id<=13?2:4
- b.innerHTML=Array.from({length:count},(_,j)=>'<i style="left:'+((Math.floor(j/2)+.5)*200/count-(id===19?3:11))+'%"></i>').join('')+number(id)+(id<=10?'':'<small>'+esc(id===19?(x?'Гостей '+x.size+' из 20':'6–20 гостей'):(x?x.size+' чел.':next?'до '+next.time:staff(id)))+'</small>')
- b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
- b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>x?view(x):book(id);plan.append(b)
+ b.innerHTML=Array.from({length:count},(_,j)=>'<i style="left:'+((Math.floor(j/2)+.5)*200/count-(id===19?3:11))+'%"></i>').join('')+number(id)+(subtitle?'<small>'+esc(subtitle)+'</small>':'')
+ b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+(x.status==='За столом'?'Занято':'Забронировано')+' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
+ b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>{
+  if(x)return view(x)
+  if(gap<60)return note('Свободно до '+next.time+'. Для брони нужен минимум час.')
+  book(id,null,hour,gap>=120?120:gap>=90?90:60)
+ };plan.append(b)
  }
  if(journal)timeline(ids,open)
  const filter=$('#filter').value

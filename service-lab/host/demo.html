@@ -9,7 +9,7 @@ section{display:grid;grid-template-columns:1.55fr 1fr;gap:20px}article,aside{bor
 #list{margin-top:18px}.guest{text-align:left;display:grid;grid-template-columns:52px 1fr auto;gap:10px;width:100%;align-items:center;padding:19px 0;border-top:1px solid var(--line)}.guest:hover{background:#f6f4eb}.guest b{font-weight:600;overflow-wrap:anywhere}.guest small{display:block;font-weight:400;margin-top:3px}.guest em{font:16px Georgia;background:#e9eddf;border-radius:10px;padding:10px}aside select{font-size:13px;max-width:150px}#detail p{margin:14px 0}#hint{font-size:14px;color:#82452d}form[hidden]{display:none}
 @media(max-width:950px){section{grid-template-columns:1fr}header nav span,.tools>small{display:none}#hours{overflow:auto;flex-wrap:nowrap;max-width:100%}article,aside{padding:15px}.table{width:70px}.s2{width:60px}.s6{width:80px}#plan{padding:15px 0;height:370px}main{padding-top:20px}.legend{gap:8px}h2{font-size:24px}}
 
-:root{--action:#703c31;--ink:#342922}strong{font-weight:bold}strong span{font-style:italic;color:#a44833}h1{font-size:clamp(38px,4vw,56px)}header{padding-block:16px}main{padding-top:24px}.tools{margin:18px 0}#hours{max-width:min(100%,720px);overflow-x:auto;flex-wrap:nowrap}#hours button{padding:7px 10px}#levels{gap:0;border:1px solid var(--line);border-radius:9px}#levels button{padding:8px 12px;border-radius:8px}#levels .on{background:#382d25;color:white}#move{font-size:14px;text-decoration:underline}.table.soon,.legend span:nth-child(4):before{background:#f4dc9e;border-color:#d6af53}#help{font-size:13px;margin-top:12px;color:var(--muted)}.moving .table{cursor:grab;touch-action:none;outline:2px dashed #ae7659;outline-offset:3px}#team{margin-top:20px}#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}#zones div{padding:14px;background:#f3efe5;border-radius:10px}#zones label{display:flex;align-items:center;justify-content:space-between;margin-top:6px}#zones select{padding:6px}#find{width:100%;margin-top:16px}#list{max-height:520px;overflow:auto}.guest{padding:15px 0}.guest em{font-size:15px;padding:7px}.guest mark{display:block;color:#954e22;background:transparent;font-size:13px;font-weight:400}dialog{width:min(490px,95vw)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{min-width:0}.check{display:flex;align-items:center}textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);resize:vertical}#detail{overflow-wrap:anywhere}#detail button{padding:10px;background:#eee6da;border-radius:8px;color:var(--ink)}#detail button.primary{background:var(--action);color:white}#detail .flex{gap:6px}#detail p{white-space:pre-line}
+:root{--action:#703c31;--ink:#342922}strong{font-weight:bold}strong span{font-style:italic;color:#a44833}h1{font-size:clamp(38px,4vw,56px)}header{padding-block:16px}main{padding-top:24px}.tools{margin:18px 0}#hours{max-width:min(100%,720px);overflow-x:auto;flex-wrap:nowrap}#hours button{padding:7px 10px}#levels{gap:0;border:1px solid var(--line);border-radius:9px}#levels button{padding:8px 12px;border-radius:8px}#levels .on{background:#382d25;color:white}#move{font-size:14px;text-decoration:underline}#help{font-size:13px;margin-top:12px;color:var(--muted)}.moving .table{cursor:grab;touch-action:none;outline:2px dashed #ae7659;outline-offset:3px}#team{margin-top:20px}#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}#zones div{padding:14px;background:#f3efe5;border-radius:10px}#zones label{display:flex;align-items:center;justify-content:space-between;margin-top:6px}#zones select{padding:6px}#find{width:100%;margin-top:16px}#list{max-height:520px;overflow:auto}.guest{padding:15px 0}.guest em{font-size:15px;padding:7px}.guest mark{display:block;color:#954e22;background:transparent;font-size:13px;font-weight:400}dialog{width:min(490px,95vw)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{min-width:0}.check{display:flex;align-items:center}textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);resize:vertical}#detail{overflow-wrap:anywhere}#detail button{padding:10px;background:#eee6da;border-radius:8px;color:var(--ink)}#detail button.primary{background:var(--action);color:white}#detail .flex{gap:6px}#detail p{white-space:pre-line}
 @media(max-width:680px){#zones{grid-template-columns:1fr}#hours{order:3}header nav{display:none}header strong{font-size:28px}article{padding:12px}#levels button{padding:7px}#move{padding:0}.guest{font-size:14px}.guest small{font-size:12px}dialog{padding:18px}}
 
 
@@ -207,7 +207,7 @@ article,aside{padding:16px;border-radius:16px;box-shadow:0 3px 9px #14251c04}
 #plan .stool{border-width:2px}
 #plan .booked,.booked,.legend span:nth-child(2):before{background:#285446;border-color:#285446}
 #plan .sat,.sat,.legend span:nth-child(3):before{background:#af4b31;border-color:#af4b31}
-#plan .table.soon,.legend span:nth-child(4):before{background:#f6de9c;border-color:#cfaa57}
+
 .legend{padding-top:1px}
 #help{text-align:center;margin-top:7px}
 aside{padding:18px 20px}
@@ -250,10 +250,10 @@ article,aside{padding:11px}.tools{margin:10px 0}
 
 /* Красная, 109 */
 :root{--ink:#201e1e;--bg:#f3f2f0;--paper:#fff;--line:#dfdedb;--muted:#696565;--action:#b71e1a}
-header{background:#111011;color:#fff;padding-block:7px;gap:16px}
+header{background:#173c32;color:#fff;padding-block:7px;gap:16px}
 header .seal{width:88px;height:88px;display:block;margin:0;flex:none}
 header .address{display:grid;gap:3px}
-header .address b{font-size:20px;font-weight:600;letter-spacing:-.45px}
+header .address small{font-size:17px;color:#f4f3ed}header .address b{font-size:28px;font-weight:600;letter-spacing:-.45px}
 header small{color:#ccc7c6}
 #mode:before{background:#f4483b}
 button.primary{background:#bc211e}
@@ -261,10 +261,14 @@ button.primary:hover{background:#a81717}
 #hours,#views,#levels,.sheetHead nav,#roster .person input:hover,#zones div,#find{background-color:#efeeec}
 #hours button,#shiftBtn,#setup,#move,#zoom{color:#403e3e}
 #shiftBtn,#setup{border-color:#ccc9c5}
-#hours .on,#levels .on{background:#201e1e;color:white}
+#hours .on,#levels .on{background:#245640;color:white}
 #shiftBtn:hover,#setup:hover,#move:hover,#zoom:hover,.guest:hover{background:#eeeae7}
-#plan .booked,.booked,.legend span:nth-child(2):before{background:#2a2727;border-color:#2a2727}
+#plan .booked,.booked,.legend span:nth-child(2):before{background:#19754b;border-color:#19754b}
 #plan .sat,.sat,.legend span:nth-child(3):before{background:#bd2620;border-color:#bd2620}
+#plan .table:not(.booked):not(.sat),.legend span:first-child:before{background:#fff}
+#plan .stool small{font-size:1.28cqw;white-space:nowrap}
+#plan .side-seating small{line-height:1.07}
+.guest[data-status="Бронь"] em{background:#dcf1e5;color:#105c39}
 .guest em{background:#efedeb;color:#282525}
 .guest[data-status="За столом"] em{background:#fbe7e6;color:#a11817}
 #plan .table:hover,#plan .table:focus-visible,:focus-visible{outline-color:#cd3029}
@@ -272,8 +276,8 @@ button.primary:hover{background:#a81717}
 #zones label{border-color:#dfdcd9}
 [data-job="0"]{--role:#ab211e}[data-job="2"]{--role:#373434}
 #hint{color:#3a3533}
-@media(max-width:700px){header{gap:9px}header .seal{width:74px;height:74px}header .address b{font-size:16px}header .address small{display:block}header nav{max-width:106px;line-height:1.35}header #mode{font-size:11px}}
-@media(max-width:410px){header .seal{width:68px;height:68px}header .address b{font-size:14px}header nav{max-width:78px}header .address small{font-size:10px}}
+@media(max-width:700px){header{gap:9px}header .seal{width:74px;height:74px}header .address b{font-size:20px;line-height:1.12}header .address small{font-size:14px;display:block}header nav{max-width:106px;line-height:1.35}header #mode{font-size:11px}}
+@media(max-width:410px){header .seal{width:68px;height:68px}header .address b{font-size:18px}header nav{max-width:78px}header .address small{font-size:13px}}
 </style><body><header><svg class="seal" role="img" aria-label="МясоLove — Жарим по любви" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <path id="topline" d="M29 100A71 71 0 0 1 171 100"/>
@@ -292,8 +296,8 @@ button.primary:hover{background:#a81717}
 <g fill="#fff" font-family="Arial Narrow,Impact,Arial,sans-serif" font-weight="700" font-size="24" text-anchor="middle"><text><textPath href="#topline" startOffset="50%" textLength="104" lengthAdjust="spacingAndGlyphs">МЯСОLOVE</textPath></text><text><textPath href="#baseline" startOffset="50%" textLength="258" lengthAdjust="spacingAndGlyphs">ЖАРИМ ПО ЛЮБВИ</textPath></text></g></svg><div class="address"><b>Книга бронирований</b><small>Краснодар, Красная, 109</small></div><nav><small id="mode">В браузере</small></nav></header>
 <main><div class="flex"><h1>План посадки</h1><nav><button id="shiftBtn">Смена</button><button class="primary" id="add">＋ Новая бронь</button></nav></div>
 <div class="tools flex"><input type="date" aria-label="День" id="day"><nav id="hours"></nav><select id="clock" aria-label="Точное время"></select></div>
-<section id="desk"><article><div class="flex deskHead"><nav id="views"><button id="planTab" aria-pressed="true">План</button><button id="journalTab" aria-pressed="false">Журнал</button></nav><nav id="levels"><button>1 этаж</button><button>2 этаж</button></nav><small id="count"></small><button id="zoom">Увеличить</button><button id="move">Расставить столы</button></div><div id="sheet" hidden><div class="flex sheetHead"><div class="legend"><span>Свободно</span><span>Бронь</span><span>За столом</span></div><nav><button id="earlier" aria-label="На два часа раньше">−2 ч</button><button id="center"></button><button id="later" aria-label="На два часа позже">+2 ч</button></nav></div><div id="board" role="region" aria-label="Расписание столов" tabindex="0"></div><p>Нажмите на свободное время для брони или на запись для изменений. Шаг 15 минут, минимальная посадка 1 час.</p></div><div id="mapView"><div class="scroll"><div id="plan"></div></div><button hidden id="restore">Вернуть исходный план этажа</button>
-<div class="legend"><span>Свободен</span><span>Бронь</span><span>За столом</span><span>Скоро придут</span></div><p id="help">Нажмите на свободный стол, чтобы принять бронь.</p></div></article>
+<section id="desk"><article><div class="flex deskHead"><nav id="views"><button id="planTab" aria-pressed="true">План</button><button id="journalTab" aria-pressed="false">Журнал</button></nav><nav id="levels"><button>1 этаж</button><button>2 этаж</button></nav><small id="count"></small><button id="zoom">Увеличить</button><button id="move">Расставить столы</button></div><div id="sheet" hidden><div class="flex sheetHead"><div class="legend"><span>Свободно</span><span>Забронировано</span><span>Занято</span></div><nav><button id="earlier" aria-label="На два часа раньше">−2 ч</button><button id="center"></button><button id="later" aria-label="На два часа позже">+2 ч</button></nav></div><div id="board" role="region" aria-label="Расписание столов" tabindex="0"></div><p>Нажмите на свободное время для брони или на запись для изменений. Шаг 15 минут, минимальная посадка 1 час.</p></div><div id="mapView"><div class="scroll"><div id="plan"></div></div><button hidden id="restore">Вернуть исходный план этажа</button>
+<div class="legend"><span>Свободно</span><span>Забронировано</span><span>Занято</span></div><p id="help">Нажмите на свободный стол, чтобы принять бронь.</p></div></article>
 <aside><div class="flex"><h2>Гости</h2><select id="filter" aria-label="Фильтр"><option>Все</option><option>Бронь</option><option>Лист ожидания</option><option>За столом</option><option>Предзаказ</option><option>Ждём оплату</option><option>Завершена</option><option>Отменена</option></select></div><input type="search" aria-label="Найти гостя" placeholder="Имя, стол или официант" id="find"><div id="list"></div></aside></section>
 <article id="team"><div class="flex"><h2>Команда смены</h2><nav><button id="reportBtn">Отчёт по сменам</button><button id="setup">Настроить смену</button></nav></div><p id="summary"></p><div id="zones"></div></article>
 <footer>Рабочее место администратора · Бронирования не отправляются в ресторан.</footer></main>
@@ -601,12 +605,18 @@ function render(){
  const n=seats[id-1],x=active.find(r=>r.table===id),next=open.find(r=>r.table===id&&time(r.time)>time(hour)),b=document.createElement('button')
  const [px,py]=pos[id]||zones[level-1][id-(level===1?1:14)]
  b.style.left=px+'%';b.style.top=py+'%'
- b.className='table '+(id===19?'banquet':id<=10?'stool':id<=13?'sofa':'regular')+(x?x.status==='За столом'?' sat':' booked':next&&time(next.time)-time(hour)<120?' soon':'')
+ b.className='table '+(id===19?'banquet':id<=10?'stool':id<=13?'sofa':'regular')+(x?x.status==='За столом'?' sat':' booked':'')
  if(number(id)>=207&&number(id)<=212)b.classList.add('side-seating')
+ const gap=(next?time(next.time):1440)-time(hour)
+ const subtitle=x?(id===19?'Гостей '+x.size+' из 20':id<=10?'':x.size+' чел.'):next?'до '+next.time:id===19?'6–20 гостей':id<=10?'':staff(id)
  const count=id===19?20:id<=10?0:id<=13?2:4
- b.innerHTML=Array.from({length:count},(_,j)=>'<i style="left:'+((Math.floor(j/2)+.5)*200/count-(id===19?3:11))+'%"></i>').join('')+number(id)+(id<=10?'':'<small>'+esc(id===19?(x?'Гостей '+x.size+' из 20':'6–20 гостей'):(x?x.size+' чел.':next?'до '+next.time:staff(id)))+'</small>')
- b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
- b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>x?view(x):book(id);plan.append(b)
+ b.innerHTML=Array.from({length:count},(_,j)=>'<i style="left:'+((Math.floor(j/2)+.5)*200/count-(id===19?3:11))+'%"></i>').join('')+number(id)+(subtitle?'<small>'+esc(subtitle)+'</small>':'')
+ b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+(x.status==='За столом'?'Занято':'Забронировано')+' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
+ b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>{
+  if(x)return view(x)
+  if(gap<60)return note('Свободно до '+next.time+'. Для брони нужен минимум час.')
+  book(id,null,hour,gap>=120?120:gap>=90?90:60)
+ };plan.append(b)
  }
  if(journal)timeline(ids,open)
  const filter=$('#filter').value
