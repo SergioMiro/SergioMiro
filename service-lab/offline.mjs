@@ -7,15 +7,20 @@ async function sync(data){
  const desk=model()
  if(!data) rows=desk.initial(today)
  ${app==='host'?`if(!data)rotas[today]=desk.example()
+ if(data?.action==='hours'){Object.assign(rotas,desk.logHours(rotas,data.changes));render();return {rows}}
  if(data?.action==='shift'){
- try{rotas[data.date]=desk.validate(data.rota,rows.filter(r=>r.date===data.date));render();return {rows}}catch(e){alert(e.message);return}
+ try{
+ const prev=rotas[data.date]?.team||[]
+ for(const p of prev)if(p.actual!=null&&!data.rota.team.some(x=>x.name===p.name))throw Error('Сначала снимите отметку часов у '+p.name)
+ for(const p of data.rota.team)p.actual=prev.find(x=>x.name===p.name)?.actual??null
+ rotas[data.date]=desk.validate(data.rota,rows.filter(r=>r.date===data.date));render();return {rows}}catch(e){alert(e.message);return}
  }` : ''}
  let row
  if(data){
  const old=rows.find(x=>x.id===data.id)
  if(old){
   if(data.action==='pay')old.paid=true
-  if(data.action==='finish')old.status='Завершена'
+  if(data.action==='finish')${app==='host'?"{old.waiter=desk.assigned(rotas[old.date],old);old.status='Завершена'}":"old.status='Завершена'"}
   if(data.action==='edit'){row=desk.decide(rows,data);if(old.status==='За столом'){if(!row.table){alert('Стол занят');return}row.status=old.status}Object.assign(old,row)}
   if(data.action==='seat')old.status='За столом'
   if(data.action==='close')old.status='${app==='parts'?'Обработана':'Отменена'}'

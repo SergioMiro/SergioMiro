@@ -30,7 +30,7 @@ const staff=(id,d=day.value,t=hour,duration=1)=>{
  const wanted=current?.zones[id]??owner(id)
  return list.find(p=>p.name===wanted)?.name||''
 }
-const who=r=>r.waiter||staff(r.table,r.date,r.time,r.duration)||'Не назначен'
+const who=r=>r.waiter||(r.status==='Завершена'?'':staff(r.table,r.date,r.time,r.duration))||'Не назначен'
 const opt=(x,t=x)=>'<option value="'+x+'">'+t+'</option>'
 $('#clock').innerHTML=input('time').innerHTML=hours.map(x=>opt(x)).join('')
 input('duration').innerHTML=[60,90,120,150,180,240].map(x=>opt(x,x+' мин')).join('')
@@ -43,11 +43,11 @@ function waiters(selected=input('waiter').value){
 function tables(){
  input('table').innerHTML=opt(0,'Автоподбор')+seats.map((n,i)=>floor(i+1)===+input('level').value?opt(i+1,number(i+1)+' · '+capacity(i+1)):'').join('')
 }
-function book(table=0,r=null){
+function book(table=0,r=null,start=hour,length=120){
  key=r?.id||crypto.randomUUID();edit=!!r
  form.reset();$("#extras").open=!!(r?.preorder||r?.deposit||r?.notes||r?.required);form.hidden=false;$('#detail').innerHTML='';$('#title').textContent=r?'Изменить бронь':'Новая бронь'
  input('level').value=level;tables()
- const fields={date:day.value,time:hour,table,size:table===19?6:table&&table<=10?1:level===2?4:2,duration:120,...r}
+ const fields={date:day.value,time:start,table,size:table===19?6:table&&table<=10?1:level===2?4:2,duration:length,...r}
  for(const k of ['date','name','time','duration','size','table','preorder','waiter','notes','deposit'])if(fields[k]!=null)input(k).value=fields[k]
  for(const k of ['required','paid'])input(k).checked=!!fields[k]
  waiters(r?.waiter||"");hint();if(!dialog.open)dialog.showModal();dialog.scrollTop=0
@@ -123,13 +123,84 @@ function drag(b,id,e){
  else{pos[id]=xy;localStorage.setItem('hall-layout-v3',JSON.stringify(pos))}render()}
 }
 
+let journal=false, focusTime='',lastFloor=0
+const board=$('#board')
+function switchView(value){
+ journal=value
+ $('#desk').classList.toggle('journal',journal)
+ $('#sheet').hidden=!journal
+ $('#mapView').hidden=journal
+ $('#planTab').setAttribute('aria-pressed',String(!journal))
+ $('#journalTab').setAttribute('aria-pressed',String(journal))
+ $('h1').textContent=journal?'Журнал броней':'План посадки'
+ focusTime=''
+ render()
+}
+$('#planTab').onclick=()=>switchView(false)
+$('#journalTab').onclick=()=>switchView(true)
+$('#earlier').onclick=()=>board.scrollBy({left:-252,behavior:'smooth'})
+$('#later').onclick=()=>board.scrollBy({left:252,behavior:'smooth'})
+$('#center').onclick=()=>{focusTime='';render()}
+function timeline(ids,open){
+ const t=time(hour), x=m=>(m-720)*2.1
+ const heading=document.createElement('div')
+ heading.className='ruler'
+ heading.innerHTML='<b>Стол · '+hour+'</b><div>'+Array.from({length:12},(_,i)=>'<span>'+fmt(720+i*60)+'</span>').join('')+'</div>'
+ const fragment=document.createDocumentFragment()
+ fragment.append(heading)
+ for(const id of ids){
+  const visits=open.filter(r=>r.table===id)
+  const current=visits.find(r=>time(r.time)<=t&&t<time(r.time)+r.duration)
+  const next=visits.find(r=>time(r.time)>t)
+  const state=current?'до '+fmt(time(current.time)+current.duration):next?'своб. до '+next.time:'свободно'
+  const row=document.createElement('div')
+  row.className='lane'
+  row.innerHTML='<div class="seatName"><b>'+number(id)+'</b><small>'+state+'</small>'+(current?'<small>'+esc(who(current))+'</small>':'')+'</div><div class="trackDay"></div>'
+  const lane=row.lastElementChild
+  for(let m=720;m<=1380;m+=15){
+   const limit=visits.find(r=>time(r.time)>m)
+   const gap=(limit?time(limit.time):1440)-m
+   if(gap<60||visits.some(r=>time(r.time)<=m&&m<time(r.time)+r.duration))continue
+   const start=fmt(m),duration=gap>=120?120:gap>=90?90:60
+   const slot=document.createElement('button')
+   slot.className='slot'
+   slot.style.left=x(m)+'px'
+   slot.setAttribute('aria-label','Стол '+number(id)+' · новая бронь в '+start)
+   slot.dataset.start=start
+   slot.tabIndex=m===t?0:-1
+   slot.onclick=()=>book(id,null,start,duration)
+   lane.append(slot)
+  }
+  for(const r of visits){
+   const b=document.createElement('button'), period=r.time+'–'+fmt(time(r.time)+r.duration)
+   b.className='visit '+(r.status==='За столом'?'sat':'booked')
+   b.style.left=x(time(r.time))+'px'
+   b.style.width=(r.duration*2.1-3)+'px'
+   b.innerHTML='<span class="visitText"><b>'+period+'</b><span>'+esc(who(r))+' · '+r.size+' чел.</span></span>'
+   b.title='№'+number(id)+' · '+r.name+' · '+period+' · '+who(r)+' · '+r.status
+   b.setAttribute('aria-label',b.title)
+   b.onclick=()=>view(r)
+   lane.append(b)
+  }
+  fragment.append(row)
+ }
+ board.style.setProperty('--at',x(t)+'px')
+ board.replaceChildren(fragment)
+ if(focusTime!==hour){
+  board.scrollLeft=x(t)-Math.min(210,(board.clientWidth-heading.firstElementChild.offsetWidth)*.4)
+  focusTime=hour
+ }
+ if(lastFloor!==level){board.scrollTop=0;lastFloor=level}
+ $('#center').textContent='К '+hour
+}
+
 function render(){
  const people=rows.filter(x=>x.date===day.value&&x.level===level).sort((a,b)=>a.time.localeCompare(b.time))
  const open=people.filter(x=>x.table&&!['Отменена','Завершена'].includes(x.status))
  const active=open.filter(x=>time(x.time)<=time(hour)&&time(hour)-time(x.time)<x.duration)
  $('#count').textContent='Гостей: '+active.reduce((a,b)=>a+b.size,0)+' · свободно: '+(zones[level-1].length-active.length)
  $('#clock').value=hour
- $('#hours').innerHTML=[...new Set([...hours.filter(h=>h.endsWith('00')&&time(h)<1380),hour])].sort().map(h=>'<button class="'+(h===hour?'on':'')+'">'+h+'</button>').join('')
+ $('#hours').innerHTML=[...new Set([...hours.filter(h=>h.endsWith('00')&&time(h)<=1380),hour])].sort().map(h=>'<button class="'+(h===hour?'on':'')+'">'+h+'</button>').join('')
  all('#hours button').forEach(b=>b.onclick=()=>{hour=b.textContent;render()})
  all('#levels button').forEach((b,i)=>{b.classList.toggle('on',i+1===level);b.onclick=()=>{level=i+1;$('#find').value='';render()}})
  plan.classList.toggle('moving',moving)
@@ -147,6 +218,7 @@ function render(){
  b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
  b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>x?view(x):book(id);plan.append(b)
  }
+ if(journal)timeline(ids,open)
  const filter=$('#filter').value
  const list=people.filter(r=>(filter==='Все'?!['Отменена','Завершена'].includes(r.status):filter==='Предзаказ'?r.preorder:filter==='Ждём оплату'?r.deposit&&!r.paid&&!['Отменена','Завершена'].includes(r.status):r.status===filter)&&[r.name,who(r),r.table?number(r.table):''].join(' ').toLowerCase().includes($('#find').value.trim().toLowerCase()))
  $('#list').innerHTML=list.map(r=>'<button class="guest"><span>'+r.time+'</span><b>'+esc(r.name)+'<small>'+r.status+' · гостей '+r.size+' · '+esc(who(r))+'</small><mark>'+[r.preorder?'Предзаказ':'',r.deposit?pay(r):''].filter(Boolean).join(' · ')+'</mark></b><em>'+(r.table?'№ '+number(r.table):'…')+'</em></button>').join('')||'Записей пока нет'
@@ -210,4 +282,77 @@ $('#add').onclick=()=>book();day.onchange=render;$('#filter').onchange=render;$(
 
 
 document.querySelector('#zoom').onclick=e=>{e.target.textContent=plan.classList.toggle('zoom')?'Весь план':'Увеличить'}
+
+const report=$('#report')
+function showReport(){
+ const start=$('#fromDay').value,end=$('#toDay').value,name=$('#worker').value
+ const out=$('#daily')
+ out.replaceChildren()
+ if(!start||!end||start>end){$('#result').textContent='Проверьте даты';return}
+ let planned=0,actual=0,pending=0,served=0,guests=0
+ const saved=[]
+ const visits=rows.filter(r=>r.status==='Завершена')
+ const dates=[...new Set([...Object.keys(rotas),...visits.map(r=>r.date)])].filter(d=>d>=start&&d<=end).sort()
+ for(const d of dates){
+  const team=rotas[d]?.team||[]
+  const names=new Set([...team.map(p=>p.name),...visits.filter(r=>r.date===d).map(r=>r.waiter||'Не назначен')])
+  for(const n of names){
+   if(name&&name!==n)continue
+   const p=team.find(p=>p.name===n)
+   const list=visits.filter(r=>r.date===d&&(r.waiter||'Не назначен')===n)
+   const count=list.reduce((v,r)=>v+r.size,0)
+   const row=document.createElement('div')
+   row.className='reportRow'
+   row.innerHTML='<div><b>'+esc(n)+'</b> · '+d.split('-').reverse().join('.')+'<small>'+(p?p.role+' · '+p.start+'–'+p.end+' · план '+hoursLabel(minutes(p)):'Нет в смене')+'</small><small>Визиты '+list.length+' · Гости '+count+'</small></div>'
+   if(list.length){
+    const details=document.createElement('details')
+    details.innerHTML='<summary>Столы</summary>'+list.map(r=>'<div>№'+number(r.table)+' · '+r.time+' · '+r.size+' чел.</div>').join('')
+    row.firstChild.append(details)
+   }
+   if(p){
+    planned+=minutes(p)
+    const label=document.createElement('label')
+    label.textContent='Факт, ч'
+    const field=document.createElement('input')
+    field.type='number';field.min=0;field.max=24;field.step='any';field.placeholder='—'
+    field.value=p.actual==null?'':+(p.actual/60).toFixed(3)
+    field.setAttribute('aria-label','Отработано · '+n+' · '+d)
+    label.append(field);row.append(label)
+    saved.push({field,n,d})
+    if(p.actual==null)pending++
+    else actual+=p.actual
+   }
+   served+=list.length;guests+=count
+   out.append(row)
+  }
+ }
+ $('#result').textContent=out.children.length?'План '+hoursLabel(planned)+' · Факт '+(pending===saved.length?'—':hoursLabel(actual))+' · Визиты '+served+' · Гости '+guests+(pending?' · Без отметки '+pending:''):'За этот период нет смен и визитов'
+ $('#updateHours').disabled=!saved.length
+ $('#updateHours').onclick=async()=>{
+  const changes=[]
+  for(const {field,n,d} of saved){
+   if(!field.reportValidity())return
+   const actual=field.value===''?null:Math.round(+field.value*60)
+   if((rotas[d].team.find(p=>p.name===n).actual??null)!==actual)changes.push({d,n,actual})
+  }
+  if(changes.length&&!(await sync({action:'hours',changes})))return
+  showReport();$('#reportState').textContent='Сохранено'
+ }
+}
+$('#reportBtn').onclick=()=>{
+ const names=new Set([...Object.values(rotas).flatMap(r=>r.team.map(p=>p.name)),...rows.filter(r=>r.status==='Завершена').map(r=>r.waiter||'Не назначен')])
+ $('#worker').replaceChildren(new Option('Все сотрудники',''),...[...names].sort().map(n=>new Option(n,n)))
+ $('#fromDay').value=$('#toDay').value=day.value
+ $('#reportState').textContent='';showReport();report.showModal()
+}
+$('#daily').oninput=()=>$('#reportState').textContent='Есть изменения'
+for(const el of [$('#worker'),$('#fromDay'),$('#toDay')]){
+ el.onfocus=()=>el.dataset.old=el.value
+ el.onchange=()=>{
+  if($('#reportState').textContent==='Есть изменения'&&!confirm('Сменить фильтр без сохранения часов?')){el.value=el.dataset.old;return}
+  el.dataset.old=el.value;$('#reportState').textContent='';showReport()
+ }
+}
+report.querySelector('button').onclick=()=>report.requestClose()
+report.oncancel=e=>{if($('#reportState').textContent==='Есть изменения'&&!confirm('Закрыть без сохранения часов?'))e.preventDefault()}
 

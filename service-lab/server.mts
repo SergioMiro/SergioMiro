@@ -33,15 +33,25 @@ createServer(async(req,res)=>{
   let raw='';req.setEncoding('utf8')
   for await(const chunk of req){raw+=chunk;if(raw.length>16384)throw Error('Слишком длинная заявка')}
   const data=JSON.parse(raw), list=rows(app)
+  if(app==='host'&&data.action==='hours'){
+   const changed=apps.host.logHours(shifts(),data.changes)
+   db.exec('BEGIN')
+   try{for(const rota of Object.values(changed))save('shift',rota);db.exec('COMMIT')}
+   catch(e){db.exec('ROLLBACK');throw e}
+   return reply(state())
+  }
   if(app==='host'&&data.action==='shift'){
    if(!/^\d{4}-\d\d-\d\d$/.test(data.date)||new Date(data.date).toISOString().slice(0,10)!==data.date)throw Error('Выберите дату')
    const rota=apps.host.validate(data.rota,list.filter(x=>x.date===data.date))
+   const old=shifts()[data.date]?.team||[]
+   for(const p of old)if(p.actual!=null&&!rota.team.some(x=>x.name===p.name))throw Error('Сначала снимите отметку часов у '+p.name)
+   for(const p of rota.team)p.actual=old.find(x=>x.name===p.name)?.actual??null
    save('shift',{id:data.date,...rota});return reply(state())
   }
   if(app==='host'&&['seat','retry','finish','pay'].includes(data.action)){
    const x=list.find(x=>x.id===data.id)
    if(!x)throw Error('Нет записи')
-   if(data.action==='finish'&&x.status==='За столом')x.status='Завершена'
+   if(data.action==='finish'&&x.status==='За столом'){x.waiter=apps.host.assigned(shifts()[x.date],x);x.status='Завершена'}
    if(data.action==='pay'&&x.deposit)x.paid=true
    if(data.action==='seat'&&x.status==='Бронь')x.status='За столом'
    if(data.action==='retry'&&x.status==='Лист ожидания')Object.assign(x,m.decide(list,x))

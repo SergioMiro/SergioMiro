@@ -126,13 +126,53 @@ dialog input[type=checkbox]{accent-color:#703c31}
 #roster .flex button{padding:10px;font-size:14px}
 }
 @media(max-width:410px){#roster .person{grid-template-columns:minmax(0,1fr) 117px 45px 18px}#roster .person select{font-size:12px}.submitBar{flex-wrap:wrap}dialog .pair{gap:6px}dialog input,dialog select{font-size:13px}}
+#views,.sheetHead nav{gap:3px;background:#eee9dc;border-radius:10px;padding:3px}
+#views button,.sheetHead button{border-radius:8px;padding:8px 12px;font-size:14px}
+#views [aria-pressed=true],#center{background:var(--paper);box-shadow:0 1px 4px #443b2621;font-weight:600}
+.deskHead{gap:10px}
+.journal #zoom,.journal #move{display:none}
+.sheetHead{margin:14px 0;gap:9px}
+.sheetHead .legend{padding:0}
+#board{--side:110px;overflow:auto;max-height:61dvh;scrollbar-width:thin;border:1px solid var(--line);border-radius:12px;isolation:isolate;font-variant-numeric:tabular-nums}
+.ruler,.lane{display:flex;width:max-content;border-bottom:1px solid var(--line)}
+.ruler{position:sticky;top:0;background:#eee9dc;z-index:4;color:#564737;font-size:13px}
+.ruler>b,.seatName{position:sticky;left:0;z-index:2;width:var(--side);background:#f5f1e6;border-right:1px solid var(--line);padding:7px 10px}
+.ruler>b{background:#e6dfcf;padding-block:10px}
+.ruler div{display:flex}.ruler span{width:126px;padding:10px 5px;border-left:1px solid #dad3c4}
+.seatName b{font-size:16px}.seatName small{display:block;font-size:11px;white-space:nowrap}
+.trackDay{position:relative;min-height:56px;width:1512px;background:repeating-linear-gradient(90deg,#dacfbf 0 1px,transparent 1px 126px),repeating-linear-gradient(90deg,#eee9df 0 1px,transparent 1px 31.5px)}
+.trackDay:after{content:'';pointer-events:none;position:absolute;left:var(--at);top:0;bottom:0;width:2px;background:#b7492666}
+.lane:hover .trackDay{background-color:#f7f4ed}
+.slot,.visit{position:absolute;top:3px;bottom:3px}
+.slot{width:31.5px;padding:0}
+.slot:hover,.slot:focus-visible{background:#e6ebda;border-radius:4px;z-index:1}
+.slot:hover:before,.slot:focus-visible:before{content:attr(data-start);font-size:11px;color:#334832;background:#e6ebda;padding:4px;border-radius:4px}
+.visit{border-radius:7px;text-align:left;padding:4px 9px;z-index:1;font-size:13px;overflow:hidden}
+.visit span,.visit b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.visit span{font-size:12px;opacity:.94}
+.visit:hover{box-shadow:inset 0 0 0 2px #30271344}
+#sheet p{color:var(--muted);font-size:13px;margin-top:10px}
+@media(max-width:680px){#board{--side:91px}.ruler>b,.seatName{padding-inline:5px}.sheetHead .legend{font-size:12px}.sheetHead button,#views button{padding:7px 9px}.deskHead{gap:7px}.deskHead #count{order:4}.journal .sheetHead nav{width:100%}.journal .sheetHead button{flex:1}#desk:not(.journal) #move{order:5}}
+#board{scroll-padding:42px 4px 4px var(--side)}
+.seatName{padding-block:4px;line-height:1.28}
+.seatName small{overflow:hidden;text-overflow:ellipsis}
+.visit{display:flex;align-items:center;overflow:visible}
+.visit .visitText{position:sticky;left:calc(var(--side) + 5px);max-width:100%;width:max-content}
+#report{padding-bottom:0;width:min(530px,96vw)}
+#reportBtn{color:var(--action);text-decoration:underline;text-underline-offset:4px}
+#report>label{margin:10px 0}
+#result{padding:12px;background:#edeadd;border-radius:9px;margin-bottom:8px;font-size:14px}
+#daily{margin-top:12px}.reportRow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:12px 0;font-size:14px;overflow-wrap:anywhere}
+.reportRow small{display:block;font-size:13px}.reportRow input{width:78px}
+.reportRow summary{cursor:pointer;color:var(--action)}
+#report .shiftFoot{gap:6px}
 </style><body><header><strong>Мясо<span>Love</span></strong><small>Краснодар, Красная, 109 · Концепт</small><nav><span>Книга бронирований</span><small id="mode">Демо</small></nav></header>
 <main><div class="flex"><h1>План посадки</h1><nav><button id="shiftBtn">Смена</button><button class="primary" id="add">＋ Новая бронь</button></nav></div>
 <div class="tools flex"><input type="date" aria-label="День" id="day"><nav id="hours"></nav><select id="clock" aria-label="Точное время"></select></div>
-<section><article><div class="flex"><nav id="levels"><button>1 этаж</button><button>2 этаж</button></nav><small id="count"></small><button id="zoom">Увеличить</button><button id="move">Расставить столы</button></div><div class="scroll"><div id="plan"></div></div><button hidden id="restore">Вернуть исходный план этажа</button>
+<section id="desk"><article><div class="flex deskHead"><nav id="views"><button id="planTab" aria-pressed="true">План</button><button id="journalTab" aria-pressed="false">Журнал</button></nav><nav id="levels"><button>1 этаж</button><button>2 этаж</button></nav><small id="count"></small><button id="zoom">Увеличить</button><button id="move">Расставить столы</button></div><div id="sheet" hidden><div class="flex sheetHead"><div class="legend"><span>Свободно</span><span>Бронь</span><span>За столом</span></div><nav><button id="earlier" aria-label="На два часа раньше">−2 ч</button><button id="center"></button><button id="later" aria-label="На два часа позже">+2 ч</button></nav></div><div id="board" role="region" aria-label="Расписание столов" tabindex="0"></div><p>Нажмите на свободное время для брони или на запись для изменений. Шаг 15 минут, минимальная посадка 1 час.</p></div><div id="mapView"><div class="scroll"><div id="plan"></div></div><button hidden id="restore">Вернуть исходный план этажа</button>
 <div class="legend"><span>Свободен</span><span>Бронь</span><span>За столом</span><span>Скоро придут</span></div><p id="help">Нажмите на свободный стол, чтобы принять бронь.</p></article>
 <aside><div class="flex"><h2>Гости</h2><select id="filter" aria-label="Фильтр"><option>Все</option><option>Бронь</option><option>Лист ожидания</option><option>За столом</option><option>Предзаказ</option><option>Ждём оплату</option><option>Завершена</option><option>Отменена</option></select></div><input type="search" aria-label="Найти гостя" placeholder="Имя, стол или официант" id="find"><div id="list"></div></aside></section>
-<article id="team"><div class="flex"><h2>Команда смены</h2><button id="setup">Настроить смену</button></div><p id="summary"></p><div id="zones"></div></article>
+<article id="team"><div class="flex"><h2>Команда смены</h2><nav><button id="reportBtn">Отчёт по сменам</button><button id="setup">Настроить смену</button></nav></div><p id="summary"></p><div id="zones"></div></article>
 <footer>Самостоятельный учебный проект по мотивам «МясоLove». План условный, гости и сотрудники вымышлены. Платежи и бронирования в ресторан не отправляются.</footer></main>
 <dialog><button type="button" aria-label="Закрыть" onclick="this.parentNode.close()">×</button><h2 id="title"></h2><div id="detail"></div><form>
 <label>Имя гостя<input required maxlength="55" name="name" placeholder="Анна"></label>
@@ -143,7 +183,11 @@ dialog input[type=checkbox]{accent-color:#703c31}
 <details id="extras"><summary>Предзаказ, предоплата и пожелания</summary><label class="check"><input name="required" type="checkbox"> Предзаказ обязателен</label><label>Предзаказ и время подачи<textarea name="preorder" maxlength="350" rows="2" placeholder="Блюда, количество, время подачи"></textarea></label>
 <div class="pair"><label>Предоплата, ₽<input type="number" name="deposit" value="0" min="0" max="1000000" required></label><label class="check"><input type="checkbox" name="paid"> Внесена</label></div>
 <label>Пожелания<input name="notes" maxlength="200" placeholder="Детский стул, место у окна"></label>
-</details><div class="submitBar"><p id="hint"></p><button class="primary">Сохранить</button></div></form></dialog><dialog id="roster"><button type="button" aria-label="Закрыть смену">×</button><h2>Смена <span id="shiftDay"></span></h2><div id="totals"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="teamRows"></div><div class="flex"><button id="more">＋ Сотрудник</button><button id="example">Шаблон на 8 человек</button></div><p>Укажите 00:00 для конца смены в полночь. Часы считаются по графику.</p><div class="flex shiftFoot"><strong id="sumHours"></strong><button id="saveShift" class="primary">Сохранить смену</button></div></dialog><div id="message" role="status"></div><script type="module">function model(){
+</details><div class="submitBar"><p id="hint"></p><button class="primary">Сохранить</button></div></form></dialog><dialog id="roster"><button type="button" aria-label="Закрыть смену">×</button><h2>Смена <span id="shiftDay"></span></h2><div id="totals"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div id="teamRows"></div><div class="flex"><button id="more">＋ Сотрудник</button><button id="example">Шаблон на 8 человек</button></div><p>Укажите 00:00 для конца смены в полночь. Часы считаются по графику.</p><div class="flex shiftFoot"><strong id="sumHours"></strong><button id="saveShift" class="primary">Сохранить смену</button></div></dialog><dialog id="report"><button type="button" aria-label="Закрыть отчёт">×</button><h2>Отчёт по сменам</h2>
+<div class="pair"><label>С даты<input id="fromDay" type="date"></label><label>По дату<input id="toDay" type="date"></label></div>
+<label>Сотрудник<select id="worker"></select></label>
+<p id="result"></p><small>Только завершённые визиты. Фактические часы внесите вручную. Полчаса — 0,5 ч.</small>
+<div id="daily"></div><div class="flex shiftFoot"><small id="reportState"></small><button class="primary" id="updateHours">Сохранить часы</button></div></dialog><div id="message" role="status"></div><script type="module">function model(){
  const seats=[...Array(10).fill(1),4,4,4,...Array(5).fill(6),20,...Array(12).fill(6)]
  const number=id=>(id<=13?100:187)+id
  const floor=id=>id>13?2:1
@@ -168,6 +212,22 @@ dialog input[type=checkbox]{accent-color:#703c31}
   for(const r of bookings)if(r.waiter&&!['Отменена','Завершена'].includes(r.status)&&!available(rota,r.time,r.duration).some(p=>p.name===r.waiter))throw Error('Сначала переназначьте бронь на '+r.time+' · '+r.waiter)
   return {team,zones:Object.fromEntries(Object.entries(zones).filter(([id,n])=>seats[+id-1]&&team.some(p=>p.name===n&&p.role!==roles[0])))}
  }
+ function logHours(rotas,changes){
+  if(!Array.isArray(changes))throw Error('Проверьте отметки')
+  const result={}
+  for(const {d,n,actual} of changes){
+   if(!Object.hasOwn(rotas,d)||!(actual===null||Number.isInteger(actual)&&actual>=0&&actual<=1440))throw Error('Проверьте часы')
+   const rota=result[d]??=structuredClone(rotas[d])
+   const p=rota.team.find(p=>p.name===n)
+   if(!p)throw Error('Состав смены изменился')
+   p.actual=actual
+  }
+  return result
+ }
+ function assigned(rota,r){
+  const n=r.waiter||rota?.zones[r.table]||owner(r.table)
+  return available(rota,r.time,r.duration).find(p=>p.name===n)?.name||''
+ }
  function overlaps(x,r){return time(x.time)<time(r.time)+(r.duration||120)&&time(r.time)<time(x.time)+(x.duration||120)}
  function decide(rows,r){
   if(!/^\d{4}-\d\d-\d\d$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date||! /^(1[2-9]|2[0-3]):(00|15|30|45)$/.test(r.time)||!Number.isInteger(r.size)||r.size<1||r.size>30)throw Error('Проверьте дату, время и число гостей')
@@ -183,7 +243,7 @@ dialog input[type=checkbox]{accent-color:#703c31}
  function initial(date){
   return [['Алина Орлова','17:30',2,11],['Вадим Котов','18:00',1,3],['София Ларина','18:30',4,13],['Марк Волков','19:00',1,8],['Кира Нова','19:30',1,9],['Глеб Миров','18:15',4,14],['Олег Сомов','18:30',8,19],['Лев Петров','19:15',6,22],['Анна Ким','20:00',2,28]].map(([name,t,size,table],id)=>({...decide([],{name,time:t,size,table,date,id:'A'+id,deposit:size>4?5000:0,paid:id===6,preorder:size>4?'Стейки, овощи на гриле. Подача через 30 минут.':'',required:size>4}),status:id===0||id===5?'За столом':'Бронь'}))
  }
- return {roles,example,endOf,available,validate,fits,capacity,seats,decide,initial,time,number,floor,crew,owner,overlaps}
+ return {logHours,assigned,roles,example,endOf,available,validate,fits,capacity,seats,decide,initial,time,number,floor,crew,owner,overlaps}
 }
 
 
@@ -196,15 +256,20 @@ async function sync(data){
  const desk=model()
  if(!data) rows=desk.initial(today)
  if(!data)rotas[today]=desk.example()
+ if(data?.action==='hours'){Object.assign(rotas,desk.logHours(rotas,data.changes));render();return {rows}}
  if(data?.action==='shift'){
- try{rotas[data.date]=desk.validate(data.rota,rows.filter(r=>r.date===data.date));render();return {rows}}catch(e){alert(e.message);return}
+ try{
+ const prev=rotas[data.date]?.team||[]
+ for(const p of prev)if(p.actual!=null&&!data.rota.team.some(x=>x.name===p.name))throw Error('Сначала снимите отметку часов у '+p.name)
+ for(const p of data.rota.team)p.actual=prev.find(x=>x.name===p.name)?.actual??null
+ rotas[data.date]=desk.validate(data.rota,rows.filter(r=>r.date===data.date));render();return {rows}}catch(e){alert(e.message);return}
  }
  let row
  if(data){
  const old=rows.find(x=>x.id===data.id)
  if(old){
   if(data.action==='pay')old.paid=true
-  if(data.action==='finish')old.status='Завершена'
+  if(data.action==='finish'){old.waiter=desk.assigned(rotas[old.date],old);old.status='Завершена'}
   if(data.action==='edit'){row=desk.decide(rows,data);if(old.status==='За столом'){if(!row.table){alert('Стол занят');return}row.status=old.status}Object.assign(old,row)}
   if(data.action==='seat')old.status='За столом'
   if(data.action==='close')old.status='Отменена'
@@ -231,7 +296,7 @@ const staff=(id,d=day.value,t=hour,duration=1)=>{
  const wanted=current?.zones[id]??owner(id)
  return list.find(p=>p.name===wanted)?.name||''
 }
-const who=r=>r.waiter||staff(r.table,r.date,r.time,r.duration)||'Не назначен'
+const who=r=>r.waiter||(r.status==='Завершена'?'':staff(r.table,r.date,r.time,r.duration))||'Не назначен'
 const opt=(x,t=x)=>'<option value="'+x+'">'+t+'</option>'
 $('#clock').innerHTML=input('time').innerHTML=hours.map(x=>opt(x)).join('')
 input('duration').innerHTML=[60,90,120,150,180,240].map(x=>opt(x,x+' мин')).join('')
@@ -244,11 +309,11 @@ function waiters(selected=input('waiter').value){
 function tables(){
  input('table').innerHTML=opt(0,'Автоподбор')+seats.map((n,i)=>floor(i+1)===+input('level').value?opt(i+1,number(i+1)+' · '+capacity(i+1)):'').join('')
 }
-function book(table=0,r=null){
+function book(table=0,r=null,start=hour,length=120){
  key=r?.id||crypto.randomUUID();edit=!!r
  form.reset();$("#extras").open=!!(r?.preorder||r?.deposit||r?.notes||r?.required);form.hidden=false;$('#detail').innerHTML='';$('#title').textContent=r?'Изменить бронь':'Новая бронь'
  input('level').value=level;tables()
- const fields={date:day.value,time:hour,table,size:table===19?6:table&&table<=10?1:level===2?4:2,duration:120,...r}
+ const fields={date:day.value,time:start,table,size:table===19?6:table&&table<=10?1:level===2?4:2,duration:length,...r}
  for(const k of ['date','name','time','duration','size','table','preorder','waiter','notes','deposit'])if(fields[k]!=null)input(k).value=fields[k]
  for(const k of ['required','paid'])input(k).checked=!!fields[k]
  waiters(r?.waiter||"");hint();if(!dialog.open)dialog.showModal();dialog.scrollTop=0
@@ -324,13 +389,84 @@ function drag(b,id,e){
  else{pos[id]=xy;localStorage.setItem('hall-layout-v3',JSON.stringify(pos))}render()}
 }
 
+let journal=false, focusTime='',lastFloor=0
+const board=$('#board')
+function switchView(value){
+ journal=value
+ $('#desk').classList.toggle('journal',journal)
+ $('#sheet').hidden=!journal
+ $('#mapView').hidden=journal
+ $('#planTab').setAttribute('aria-pressed',String(!journal))
+ $('#journalTab').setAttribute('aria-pressed',String(journal))
+ $('h1').textContent=journal?'Журнал броней':'План посадки'
+ focusTime=''
+ render()
+}
+$('#planTab').onclick=()=>switchView(false)
+$('#journalTab').onclick=()=>switchView(true)
+$('#earlier').onclick=()=>board.scrollBy({left:-252,behavior:'smooth'})
+$('#later').onclick=()=>board.scrollBy({left:252,behavior:'smooth'})
+$('#center').onclick=()=>{focusTime='';render()}
+function timeline(ids,open){
+ const t=time(hour), x=m=>(m-720)*2.1
+ const heading=document.createElement('div')
+ heading.className='ruler'
+ heading.innerHTML='<b>Стол · '+hour+'</b><div>'+Array.from({length:12},(_,i)=>'<span>'+fmt(720+i*60)+'</span>').join('')+'</div>'
+ const fragment=document.createDocumentFragment()
+ fragment.append(heading)
+ for(const id of ids){
+  const visits=open.filter(r=>r.table===id)
+  const current=visits.find(r=>time(r.time)<=t&&t<time(r.time)+r.duration)
+  const next=visits.find(r=>time(r.time)>t)
+  const state=current?'до '+fmt(time(current.time)+current.duration):next?'своб. до '+next.time:'свободно'
+  const row=document.createElement('div')
+  row.className='lane'
+  row.innerHTML='<div class="seatName"><b>'+number(id)+'</b><small>'+state+'</small>'+(current?'<small>'+esc(who(current))+'</small>':'')+'</div><div class="trackDay"></div>'
+  const lane=row.lastElementChild
+  for(let m=720;m<=1380;m+=15){
+   const limit=visits.find(r=>time(r.time)>m)
+   const gap=(limit?time(limit.time):1440)-m
+   if(gap<60||visits.some(r=>time(r.time)<=m&&m<time(r.time)+r.duration))continue
+   const start=fmt(m),duration=gap>=120?120:gap>=90?90:60
+   const slot=document.createElement('button')
+   slot.className='slot'
+   slot.style.left=x(m)+'px'
+   slot.setAttribute('aria-label','Стол '+number(id)+' · новая бронь в '+start)
+   slot.dataset.start=start
+   slot.tabIndex=m===t?0:-1
+   slot.onclick=()=>book(id,null,start,duration)
+   lane.append(slot)
+  }
+  for(const r of visits){
+   const b=document.createElement('button'), period=r.time+'–'+fmt(time(r.time)+r.duration)
+   b.className='visit '+(r.status==='За столом'?'sat':'booked')
+   b.style.left=x(time(r.time))+'px'
+   b.style.width=(r.duration*2.1-3)+'px'
+   b.innerHTML='<span class="visitText"><b>'+period+'</b><span>'+esc(who(r))+' · '+r.size+' чел.</span></span>'
+   b.title='№'+number(id)+' · '+r.name+' · '+period+' · '+who(r)+' · '+r.status
+   b.setAttribute('aria-label',b.title)
+   b.onclick=()=>view(r)
+   lane.append(b)
+  }
+  fragment.append(row)
+ }
+ board.style.setProperty('--at',x(t)+'px')
+ board.replaceChildren(fragment)
+ if(focusTime!==hour){
+  board.scrollLeft=x(t)-Math.min(210,(board.clientWidth-heading.firstElementChild.offsetWidth)*.4)
+  focusTime=hour
+ }
+ if(lastFloor!==level){board.scrollTop=0;lastFloor=level}
+ $('#center').textContent='К '+hour
+}
+
 function render(){
  const people=rows.filter(x=>x.date===day.value&&x.level===level).sort((a,b)=>a.time.localeCompare(b.time))
  const open=people.filter(x=>x.table&&!['Отменена','Завершена'].includes(x.status))
  const active=open.filter(x=>time(x.time)<=time(hour)&&time(hour)-time(x.time)<x.duration)
  $('#count').textContent='Гостей: '+active.reduce((a,b)=>a+b.size,0)+' · свободно: '+(zones[level-1].length-active.length)
  $('#clock').value=hour
- $('#hours').innerHTML=[...new Set([...hours.filter(h=>h.endsWith('00')&&time(h)<1380),hour])].sort().map(h=>'<button class="'+(h===hour?'on':'')+'">'+h+'</button>').join('')
+ $('#hours').innerHTML=[...new Set([...hours.filter(h=>h.endsWith('00')&&time(h)<=1380),hour])].sort().map(h=>'<button class="'+(h===hour?'on':'')+'">'+h+'</button>').join('')
  all('#hours button').forEach(b=>b.onclick=()=>{hour=b.textContent;render()})
  all('#levels button').forEach((b,i)=>{b.classList.toggle('on',i+1===level);b.onclick=()=>{level=i+1;$('#find').value='';render()}})
  plan.classList.toggle('moving',moving)
@@ -348,6 +484,7 @@ function render(){
  b.title='№'+number(id)+' · '+capacity(id)+' · '+(x?who(x):staff(id))+(x?' · '+x.name+' '+x.time+'–'+fmt(time(x.time)+x.duration):next?' · бронь с '+next.time:' · свободно')
  b.setAttribute('aria-label',b.title);if(moving)b.onpointerdown=e=>drag(b,id,e);else b.onclick=()=>x?view(x):book(id);plan.append(b)
  }
+ if(journal)timeline(ids,open)
  const filter=$('#filter').value
  const list=people.filter(r=>(filter==='Все'?!['Отменена','Завершена'].includes(r.status):filter==='Предзаказ'?r.preorder:filter==='Ждём оплату'?r.deposit&&!r.paid&&!['Отменена','Завершена'].includes(r.status):r.status===filter)&&[r.name,who(r),r.table?number(r.table):''].join(' ').toLowerCase().includes($('#find').value.trim().toLowerCase()))
  $('#list').innerHTML=list.map(r=>'<button class="guest"><span>'+r.time+'</span><b>'+esc(r.name)+'<small>'+r.status+' · гостей '+r.size+' · '+esc(who(r))+'</small><mark>'+[r.preorder?'Предзаказ':'',r.deposit?pay(r):''].filter(Boolean).join(' · ')+'</mark></b><em>'+(r.table?'№ '+number(r.table):'…')+'</em></button>').join('')||'Записей пока нет'
@@ -411,6 +548,79 @@ $('#add').onclick=()=>book();day.onchange=render;$('#filter').onchange=render;$(
 
 
 document.querySelector('#zoom').onclick=e=>{e.target.textContent=plan.classList.toggle('zoom')?'Весь план':'Увеличить'}
+
+const report=$('#report')
+function showReport(){
+ const start=$('#fromDay').value,end=$('#toDay').value,name=$('#worker').value
+ const out=$('#daily')
+ out.replaceChildren()
+ if(!start||!end||start>end){$('#result').textContent='Проверьте даты';return}
+ let planned=0,actual=0,pending=0,served=0,guests=0
+ const saved=[]
+ const visits=rows.filter(r=>r.status==='Завершена')
+ const dates=[...new Set([...Object.keys(rotas),...visits.map(r=>r.date)])].filter(d=>d>=start&&d<=end).sort()
+ for(const d of dates){
+  const team=rotas[d]?.team||[]
+  const names=new Set([...team.map(p=>p.name),...visits.filter(r=>r.date===d).map(r=>r.waiter||'Не назначен')])
+  for(const n of names){
+   if(name&&name!==n)continue
+   const p=team.find(p=>p.name===n)
+   const list=visits.filter(r=>r.date===d&&(r.waiter||'Не назначен')===n)
+   const count=list.reduce((v,r)=>v+r.size,0)
+   const row=document.createElement('div')
+   row.className='reportRow'
+   row.innerHTML='<div><b>'+esc(n)+'</b> · '+d.split('-').reverse().join('.')+'<small>'+(p?p.role+' · '+p.start+'–'+p.end+' · план '+hoursLabel(minutes(p)):'Нет в смене')+'</small><small>Визиты '+list.length+' · Гости '+count+'</small></div>'
+   if(list.length){
+    const details=document.createElement('details')
+    details.innerHTML='<summary>Столы</summary>'+list.map(r=>'<div>№'+number(r.table)+' · '+r.time+' · '+r.size+' чел.</div>').join('')
+    row.firstChild.append(details)
+   }
+   if(p){
+    planned+=minutes(p)
+    const label=document.createElement('label')
+    label.textContent='Факт, ч'
+    const field=document.createElement('input')
+    field.type='number';field.min=0;field.max=24;field.step='any';field.placeholder='—'
+    field.value=p.actual==null?'':+(p.actual/60).toFixed(3)
+    field.setAttribute('aria-label','Отработано · '+n+' · '+d)
+    label.append(field);row.append(label)
+    saved.push({field,n,d})
+    if(p.actual==null)pending++
+    else actual+=p.actual
+   }
+   served+=list.length;guests+=count
+   out.append(row)
+  }
+ }
+ $('#result').textContent=out.children.length?'План '+hoursLabel(planned)+' · Факт '+(pending===saved.length?'—':hoursLabel(actual))+' · Визиты '+served+' · Гости '+guests+(pending?' · Без отметки '+pending:''):'За этот период нет смен и визитов'
+ $('#updateHours').disabled=!saved.length
+ $('#updateHours').onclick=async()=>{
+  const changes=[]
+  for(const {field,n,d} of saved){
+   if(!field.reportValidity())return
+   const actual=field.value===''?null:Math.round(+field.value*60)
+   if((rotas[d].team.find(p=>p.name===n).actual??null)!==actual)changes.push({d,n,actual})
+  }
+  if(changes.length&&!(await sync({action:'hours',changes})))return
+  showReport();$('#reportState').textContent='Сохранено'
+ }
+}
+$('#reportBtn').onclick=()=>{
+ const names=new Set([...Object.values(rotas).flatMap(r=>r.team.map(p=>p.name)),...rows.filter(r=>r.status==='Завершена').map(r=>r.waiter||'Не назначен')])
+ $('#worker').replaceChildren(new Option('Все сотрудники',''),...[...names].sort().map(n=>new Option(n,n)))
+ $('#fromDay').value=$('#toDay').value=day.value
+ $('#reportState').textContent='';showReport();report.showModal()
+}
+$('#daily').oninput=()=>$('#reportState').textContent='Есть изменения'
+for(const el of [$('#worker'),$('#fromDay'),$('#toDay')]){
+ el.onfocus=()=>el.dataset.old=el.value
+ el.onchange=()=>{
+  if($('#reportState').textContent==='Есть изменения'&&!confirm('Сменить фильтр без сохранения часов?')){el.value=el.dataset.old;return}
+  el.dataset.old=el.value;$('#reportState').textContent='';showReport()
+ }
+}
+report.querySelector('button').onclick=()=>report.requestClose()
+report.oncancel=e=>{if($('#reportState').textContent==='Есть изменения'&&!confirm('Закрыть без сохранения часов?'))e.preventDefault()}
 
 </script></body></html>
 

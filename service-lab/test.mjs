@@ -57,10 +57,16 @@ try{
  assert.equal(desk.available(rota,'21:00',120).length,3)
  assert.throws(()=>desk.validate({team:[rota.team[0],rota.team[0]],zones:{}}))
  const shifts=(await ask('host',{action:'shift',date,rota})).shifts
- assert.deepEqual(shifts[date].team,rota.team)
+ assert.deepEqual(shifts[date].team,rota.team.map(p=>({...p,actual:null})))
  const named=await ask('host',{...a,id:crypto.randomUUID(),time:'15:00',table:12,waiter:'Лиза'})
  assert.equal(named.row.waiter,'Лиза')
  assert.throws(()=>desk.validate({team:[],zones:{}},named.rows))
+ const changes=[{d:date,n:'Лиза',actual:510}]
+ const result=await ask('host',{action:'hours',changes})
+ assert.equal(result.shifts[date].team[3].actual,510)
+ assert.throws(()=>desk.logHours(shifts,[{...changes[0],actual:1450}]))
+ assert.equal((await ask('host',{action:'shift',date,rota})).shifts[date].team[3].actual,510)
+ assert.equal((await ask('host',{action:'finish',id:'A5'})).rows.find(x=>x.id==='A5').waiter,'Илья')
  const order=await ask('parts',{...p,id})
  assert.equal(order.row.total,8400)
  assert.equal((await ask('parts',{action:'close',id})).rows[0].status,'Обработана')

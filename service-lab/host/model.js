@@ -23,6 +23,22 @@ export function model(){
   for(const r of bookings)if(r.waiter&&!['Отменена','Завершена'].includes(r.status)&&!available(rota,r.time,r.duration).some(p=>p.name===r.waiter))throw Error('Сначала переназначьте бронь на '+r.time+' · '+r.waiter)
   return {team,zones:Object.fromEntries(Object.entries(zones).filter(([id,n])=>seats[+id-1]&&team.some(p=>p.name===n&&p.role!==roles[0])))}
  }
+ function logHours(rotas,changes){
+  if(!Array.isArray(changes))throw Error('Проверьте отметки')
+  const result={}
+  for(const {d,n,actual} of changes){
+   if(!Object.hasOwn(rotas,d)||!(actual===null||Number.isInteger(actual)&&actual>=0&&actual<=1440))throw Error('Проверьте часы')
+   const rota=result[d]??=structuredClone(rotas[d])
+   const p=rota.team.find(p=>p.name===n)
+   if(!p)throw Error('Состав смены изменился')
+   p.actual=actual
+  }
+  return result
+ }
+ function assigned(rota,r){
+  const n=r.waiter||rota?.zones[r.table]||owner(r.table)
+  return available(rota,r.time,r.duration).find(p=>p.name===n)?.name||''
+ }
  function overlaps(x,r){return time(x.time)<time(r.time)+(r.duration||120)&&time(r.time)<time(x.time)+(x.duration||120)}
  function decide(rows,r){
   if(!/^\d{4}-\d\d-\d\d$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date||! /^(1[2-9]|2[0-3]):(00|15|30|45)$/.test(r.time)||!Number.isInteger(r.size)||r.size<1||r.size>30)throw Error('Проверьте дату, время и число гостей')
@@ -38,6 +54,6 @@ export function model(){
  function initial(date){
   return [['Алина Орлова','17:30',2,11],['Вадим Котов','18:00',1,3],['София Ларина','18:30',4,13],['Марк Волков','19:00',1,8],['Кира Нова','19:30',1,9],['Глеб Миров','18:15',4,14],['Олег Сомов','18:30',8,19],['Лев Петров','19:15',6,22],['Анна Ким','20:00',2,28]].map(([name,t,size,table],id)=>({...decide([],{name,time:t,size,table,date,id:'A'+id,deposit:size>4?5000:0,paid:id===6,preorder:size>4?'Стейки, овощи на гриле. Подача через 30 минут.':'',required:size>4}),status:id===0||id===5?'За столом':'Бронь'}))
  }
- return {roles,example,endOf,available,validate,fits,capacity,seats,decide,initial,time,number,floor,crew,owner,overlaps}
+ return {logHours,assigned,roles,example,endOf,available,validate,fits,capacity,seats,decide,initial,time,number,floor,crew,owner,overlaps}
 }
 
