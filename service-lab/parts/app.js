@@ -48,8 +48,8 @@ function list(items,title){
 function openOrder(p){
  selection=p;id=crypto.randomUUID();f.reset()
  $('#item').textContent=p?p.title+' · '+p.sku:'Ручной подбор'
- f.elements.car.value=[state.brand,state.series].filter(Boolean).join(' ').toUpperCase()||p?.car||''
- if(p&&current?.includes(p)&&!state.series)f.elements.car.value=p.car
+ f.elements.city.value=state.city||'';f.elements.car.value=state.vehicle||[state.brand,state.series].filter(Boolean).join(' ').toUpperCase()||p?.car||''
+ if(p&&current?.includes(p)&&!state.series&&!state.vehicle)f.elements.car.value=p.car
  f.elements.year.value=state.year||'';f.elements.qty.value=state.qty??1
  f.elements.note.value=messages.join(' / ').slice(-900)||(p?'Сверить применимость по номеру детали':'')
  estimate();$('dialog').showModal()
@@ -75,15 +75,45 @@ $('#cancel').onclick=()=>$('dialog').close()
 function say(text,who='bot'){
  const el=$('#chat');add(el,'p',text,who);el.scrollTop=el.scrollHeight
 }
-function ask(q){
- if(!q.trim())return
+let owner='',generation=0,pending=false
+if(location.hash==='#owner'){
+ const panel=document.createElement('dialog')
+ const heading=add(panel,'h2','Закрытый режим DeepSeek')
+ add(panel,'p','Запросы тарифицируются. Введите код доступа DriveTruck, не API-ключ.')
+ const input=add(panel,'input','');input.type='password';input.autocomplete='off'
+ add(panel,'button','Включить','primary').onclick=()=>{
+  if(!/^[a-zA-Z0-9_-]{43}$/.test(input.value)||input.value.startsWith('sk-'))return
+  owner=input.value;input.value='';panel.close();panel.remove()
+  $('#desk article h2').textContent='DeepSeek · платный режим'
+ }
+ add(panel,'button','Отмена').onclick=()=>panel.close()
+ document.body.append(panel);panel.showModal()
+}
+async function ask(q){
+ if(!q.trim()||pending)return
  messages.push(q);say(q,'user')
- const result=desk.consult(q,state);state=result.state
+ let result
+ if(owner){
+  const turn=generation
+  pending=true;$('#msg').disabled=true;$('#msg').value='';$('#ask button').textContent='Ищу…'
+  try{
+   const response=await fetch('/api/consult',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+owner},body:JSON.stringify({history:messages.slice(-8)}),signal:AbortSignal.timeout(25000)})
+   if(!response.ok)throw Error('offline')
+   const data=await response.json()
+   result={reply:data.reply,state:data.state,list:desk.catalog.filter(p=>data.skus.includes(p.sku))}
+  }catch{
+   if(turn===generation)say('ИИ недоступен. Продолжаю поиск по правилам каталога.')
+   owner='';$('#desk article h2').textContent='Консультант'
+  }finally{pending=false;$('#msg').disabled=false;$('#ask button').textContent='Спросить'}
+  if(turn!==generation)return
+ }
+ result??=desk.consult(q,state);state=result.state
  say(result.reply);$('#filter').value='';current=result.list
  list(current,'Подбор');$('#tips').replaceChildren();$('#msg').value=''
  if(matchMedia('(max-width:760px)').matches)add($('#tips'),'button',current.length?'Смотреть детали':'К ручному подбору').onclick=()=>$('#title').scrollIntoView()
 }
 function reset(){
+ generation++
  state={};messages=[];current=null
  $('#chat').replaceChildren();$('#tips').replaceChildren();$('#filter').value='';$('#msg').value=''
  say('Здравствуйте! Какую деталь ищете? Напишите марку и модель грузовика или номер с детали.')
