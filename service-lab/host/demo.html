@@ -248,7 +248,48 @@ article,aside{padding:11px}.tools{margin:10px 0}
 }
 @media(max-width:425px){main>div:first-child{flex-wrap:wrap}main>div:first-child nav{margin-left:auto}h1{font-size:20px}#count,.deskHead #count{font-size:11px}#move,#zoom{font-size:11px}.deskHead{gap:5px}.guide p{margin-top:1cqw}#team nav{width:100%}#setup,#reportBtn{font-size:13px;padding:8px}}
 
-</style><body><header><strong><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h32c-2 16-30 16-32 0ZM9 25h22M15 31l-4 6m14-6 4 6M12 15c-6-6 6-6 0-11m8 11c-6-6 6-6 0-12m8 12c-6-6 6-6 0-11"/></svg>Мясо<span>Love</span></strong><small>Краснодар, Красная, 109</small><nav><span>Книга бронирований</span><small id="mode">В браузере</small></nav></header>
+/* Красная, 109 */
+:root{--ink:#201e1e;--bg:#f3f2f0;--paper:#fff;--line:#dfdedb;--muted:#696565;--action:#b71e1a}
+header{background:#111011;color:#fff;padding-block:7px;gap:16px}
+header .seal{width:88px;height:88px;display:block;margin:0;flex:none}
+header .address{display:grid;gap:3px}
+header .address b{font-size:20px;font-weight:600;letter-spacing:-.45px}
+header small{color:#ccc7c6}
+#mode:before{background:#f4483b}
+button.primary{background:#bc211e}
+button.primary:hover{background:#a81717}
+#hours,#views,#levels,.sheetHead nav,#roster .person input:hover,#zones div,#find{background-color:#efeeec}
+#hours button,#shiftBtn,#setup,#move,#zoom{color:#403e3e}
+#shiftBtn,#setup{border-color:#ccc9c5}
+#hours .on,#levels .on{background:#201e1e;color:white}
+#shiftBtn:hover,#setup:hover,#move:hover,#zoom:hover,.guest:hover{background:#eeeae7}
+#plan .booked,.booked,.legend span:nth-child(2):before{background:#2a2727;border-color:#2a2727}
+#plan .sat,.sat,.legend span:nth-child(3):before{background:#bd2620;border-color:#bd2620}
+.guest em{background:#efedeb;color:#282525}
+.guest[data-status="За столом"] em{background:#fbe7e6;color:#a11817}
+#plan .table:hover,#plan .table:focus-visible,:focus-visible{outline-color:#cd3029}
+.guide h2,#extras summary,#reportBtn{color:#a81c19}
+#zones label{border-color:#dfdcd9}
+[data-job="0"]{--role:#ab211e}[data-job="2"]{--role:#373434}
+#hint{color:#3a3533}
+@media(max-width:700px){header{gap:9px}header .seal{width:74px;height:74px}header .address b{font-size:16px}header .address small{display:block}header nav{max-width:106px;line-height:1.35}header #mode{font-size:11px}}
+@media(max-width:410px){header .seal{width:68px;height:68px}header .address b{font-size:14px}header nav{max-width:78px}header .address small{font-size:10px}}
+</style><body><header><svg class="seal" role="img" aria-label="МясоLove — Жарим по любви" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<path id="topline" d="M29 100A71 71 0 0 1 171 100"/>
+<path id="baseline" d="M11 100A89 89 0 0 0 189 100"/>
+</defs>
+<circle cx="100" cy="100" r="100" fill="#0c0b0c"/>
+<g stroke="#ef3027" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="3" d="M19 99A81 81 0 0 1 44 41M156 41A81 81 0 0 1 181 99"/>
+<g stroke-width="3.2">
+<path d="M91 83C78 81 66 89 69 105C71 123 90 134 104 142C118 150 130 157 133 146C137 131 132 114 124 101C119 93 111 88 104 90"/>
+<path d="M86 83C84 75 83 67 89 62L86 53L92 51L96 59L102 58L103 49L109 50L108 60L114 63L120 56L125 60L119 68Q124 73 123 81"/>
+<path d="M95 87C89 78 91 68 100 68C108 68 112 75 111 80M91 89C101 87 101 81 109 78Q119 74 132 80L130 86Q114 82 106 91L99 98"/>
+<path d="M72 90Q62 80 69 73L66 61L73 59L78 71L84 74M70 81L59 78L60 72L69 74M68 87L59 85L59 91L69 95M122 85L134 91L132 97L119 92"/>
+<path stroke-width="2.2" d="M72 100Q82 93 97 97Q109 103 114 115L122 123M95 97Q89 108 100 119L102 128M98 116L89 112M110 108L116 106L124 108M115 115L112 126L119 139M78 99L76 108L82 113M87 82L79 78"/>
+</g></g>
+<g fill="#fff" font-family="Arial Narrow,Impact,Arial,sans-serif" font-weight="700" font-size="24" text-anchor="middle"><text><textPath href="#topline" startOffset="50%" textLength="104" lengthAdjust="spacingAndGlyphs">МЯСОLOVE</textPath></text><text><textPath href="#baseline" startOffset="50%" textLength="258" lengthAdjust="spacingAndGlyphs">ЖАРИМ ПО ЛЮБВИ</textPath></text></g></svg><div class="address"><b>Книга бронирований</b><small>Краснодар, Красная, 109</small></div><nav><small id="mode">В браузере</small></nav></header>
 <main><div class="flex"><h1>План посадки</h1><nav><button id="shiftBtn">Смена</button><button class="primary" id="add">＋ Новая бронь</button></nav></div>
 <div class="tools flex"><input type="date" aria-label="День" id="day"><nav id="hours"></nav><select id="clock" aria-label="Точное время"></select></div>
 <section id="desk"><article><div class="flex deskHead"><nav id="views"><button id="planTab" aria-pressed="true">План</button><button id="journalTab" aria-pressed="false">Журнал</button></nav><nav id="levels"><button>1 этаж</button><button>2 этаж</button></nav><small id="count"></small><button id="zoom">Увеличить</button><button id="move">Расставить столы</button></div><div id="sheet" hidden><div class="flex sheetHead"><div class="legend"><span>Свободно</span><span>Бронь</span><span>За столом</span></div><nav><button id="earlier" aria-label="На два часа раньше">−2 ч</button><button id="center"></button><button id="later" aria-label="На два часа позже">+2 ч</button></nav></div><div id="board" role="region" aria-label="Расписание столов" tabindex="0"></div><p>Нажмите на свободное время для брони или на запись для изменений. Шаг 15 минут, минимальная посадка 1 час.</p></div><div id="mapView"><div class="scroll"><div id="plan"></div></div><button hidden id="restore">Вернуть исходный план этажа</button>

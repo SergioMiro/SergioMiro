@@ -248,3 +248,29 @@ article,aside{padding:11px}.tools{margin:10px 0}
 }
 @media(max-width:425px){main>div:first-child{flex-wrap:wrap}main>div:first-child nav{margin-left:auto}h1{font-size:20px}#count,.deskHead #count{font-size:11px}#move,#zoom{font-size:11px}.deskHead{gap:5px}.guide p{margin-top:1cqw}#team nav{width:100%}#setup,#reportBtn{font-size:13px;padding:8px}}
 
+/* Красная, 109 */
+:root{--ink:#201e1e;--bg:#f3f2f0;--paper:#fff;--line:#dfdedb;--muted:#696565;--action:#b71e1a}
+header{background:#111011;color:#fff;padding-block:7px;gap:16px}
+header .seal{width:88px;height:88px;display:block;margin:0;flex:none}
+header .address{display:grid;gap:3px}
+header .address b{font-size:20px;font-weight:600;letter-spacing:-.45px}
+header small{color:#ccc7c6}
+#mode:before{background:#f4483b}
+button.primary{background:#bc211e}
+button.primary:hover{background:#a81717}
+#hours,#views,#levels,.sheetHead nav,#roster .person input:hover,#zones div,#find{background-color:#efeeec}
+#hours button,#shiftBtn,#setup,#move,#zoom{color:#403e3e}
+#shiftBtn,#setup{border-color:#ccc9c5}
+#hours .on,#levels .on{background:#201e1e;color:white}
+#shiftBtn:hover,#setup:hover,#move:hover,#zoom:hover,.guest:hover{background:#eeeae7}
+#plan .booked,.booked,.legend span:nth-child(2):before{background:#2a2727;border-color:#2a2727}
+#plan .sat,.sat,.legend span:nth-child(3):before{background:#bd2620;border-color:#bd2620}
+.guest em{background:#efedeb;color:#282525}
+.guest[data-status="За столом"] em{background:#fbe7e6;color:#a11817}
+#plan .table:hover,#plan .table:focus-visible,:focus-visible{outline-color:#cd3029}
+.guide h2,#extras summary,#reportBtn{color:#a81c19}
+#zones label{border-color:#dfdcd9}
+[data-job="0"]{--role:#ab211e}[data-job="2"]{--role:#373434}
+#hint{color:#3a3533}
+@media(max-width:700px){header{gap:9px}header .seal{width:74px;height:74px}header .address b{font-size:16px}header .address small{display:block}header nav{max-width:106px;line-height:1.35}header #mode{font-size:11px}}
+@media(max-width:410px){header .seal{width:68px;height:68px}header .address b{font-size:14px}header nav{max-width:78px}header .address small{font-size:10px}}
