@@ -1,0 +1,12 @@
+[
+  {"event_id":"p1","order":"A","player":"alex","stage":"paid","coins":100},
+  {"event_id":"g1","order":"A","player":"alex","stage":"granted","coins":100},
+  {"event_id":"g1","order":"A","player":"alex","stage":"granted","coins":100},
+  {"event_id":"t1","order":"A","player":"alex","stage":"tracked","coins":100},
+  {"event_id":"p2","order":"B","player":"alex","stage":"paid","coins":100},
+  {"event_id":"g2","order":"B","player":"alex","stage":"granted","coins":100},
+  {"event_id":"g3","order":"B","player":"alex","stage":"granted","coins":100},
+  {"event_id":"t2","order":"B","player":"alex","stage":"tracked","coins":100},
+  {"event_id":"p3","order":"C","player":"alex","stage":"paid","coins":100},
+  {"event_id":"g4","order":"C","player":"alex","stage":"granted","coins":100}
+]
